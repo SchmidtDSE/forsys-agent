@@ -24,25 +24,7 @@
   },
   "llm": {
     "user_provided": true,
-    "default_endpoint": "https://openrouter.ai/api/v1",
-    "models": [
-      {
-        "value": "~deepseek/deepseek-v4-flash-latest",
-        "label": "DeepSeek V4 Flash Latest"
-      },
-      {
-        "value": "anthropic/claude-sonnet-5",
-        "label": "Claude Sonnet 5"
-      },
-      {
-        "value": "google/gemini-3.5-flash-lite",
-        "label": "Gemini 3.5 Flash Lite"
-      },
-      {
-        "value": "z-ai/glm-5.2",
-        "label": "GLM-5.2"
-      }
-    ]
+    "default_endpoint": "https://openrouter.ai/api/v1"
   },
   "welcome": {
     "message": "A proof of principle: the ForSys greedy spatial heuristic for fuel-treatment planning, executed entirely as DuckDB SQL over an H3 hex grid. Set a planning area three ways — name an existing polygon (a national forest, a subwatershed, a county), draw one with the polygon tool, or upload a GeoJSON. The About link at the bottom of this panel explains how the algorithm is implemented. Try asking:",
