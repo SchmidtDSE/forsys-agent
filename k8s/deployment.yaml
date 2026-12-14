@@ -37,10 +37,10 @@ spec:
           # chat footer via `links.docs` in layers-input.json. Without this copy
           # the About link 404s.
           cp /tmp/repo/about.html /usr/share/nginx/html/
-          # The shared nginx snippets (glen-ops#340): glen-template's nginx-v1, fetched
+          # The shared nginx snippets (glen-ops#340): glen-template's nginx-v5, fetched
           # by commit, since anyone who can push to glen-template can move a tag (glen-ops#365).
           git init -q /tmp/glen
-          git -C /tmp/glen fetch -q --depth 1 https://github.com/SchmidtDSE/glen-template.git cb78272c569208920825bbea0ff417589f551167  # nginx-v1
+          git -C /tmp/glen fetch -q --depth 1 https://github.com/SchmidtDSE/glen-template.git 3996bd55159e0bdd2aab15a5d650230ae4fd2f38  # nginx-v5
           git -C /tmp/glen checkout -q FETCH_HEAD
           cp /tmp/glen/nginx/* /glen-nginx/
         volumeMounts:
