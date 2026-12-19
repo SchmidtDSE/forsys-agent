@@ -7,7 +7,7 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent.parent
 GLEN = "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.9.0"
 S3 = "https://s3-west.nrp-nautilus.io"
-HOST = "https://wildfire.nrp-nautilus.io"
+HOST = "https://forsys-agent.nrp-nautilus.io"
 
 FIRE_KINDS = ["region", "fire", "state", "county", "nf", "area"]
 AREA_KINDS = ["state", "county", "nf", "area"]          # fires tab, with ground of their own

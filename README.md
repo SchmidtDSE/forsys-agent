@@ -2,7 +2,7 @@
 
 **Where wildfire has burned across the country, and where to treat fuels next.**
 
-**Live:** <https://wildfire.nrp-nautilus.io>
+**Live:** <https://forsys-agent.nrp-nautilus.io>
 
 A [glen](https://github.com/SchmidtDSE/glen) v5.9 app with a map, a chat agent and two fixed reports.
 Every dataset is indexed to the H3 hex grid and queried in place on the lab's duckdb-geo server.
@@ -317,8 +317,7 @@ The Deployment `forsys-agent` runs in the NRP `biodiversity` namespace. Its init
 repo's `main` and copies `index.html`, `layers-input.json`, `system-prompt.md`, `about.html` and
 `sql/`, then fetches glen-template's shared nginx snippets (`nginx-v5`, by commit). nginx relays
 `/api/mcp` to the shared duckdb-geo server and `/api/llm/` to open-llm-proxy with this app's keys, so
-the browser holds none, and answers the old host `forsys-agent.nrp-nautilus.io` with a 301 to
-`wildfire.nrp-nautilus.io`.
+the browser holds none.
 
 ```bash
 git push && kubectl apply -f k8s/ && kubectl rollout restart -f k8s/deployment.yaml   # push first: the pod git-clones

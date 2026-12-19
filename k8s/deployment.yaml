@@ -74,7 +74,7 @@ spec:
         # attaches the bearer token, so the browser never holds the token
         # (geo-query#453). Absolute, because GLEN does new URL(mcp_url).
         - name: MCP_SERVER_URL
-          value: "https://wildfire.nrp-nautilus.io/api/mcp"
+          value: "https://forsys-agent.nrp-nautilus.io/api/mcp"
         - name: MCP_AUTH_TOKEN
           valueFrom:
             secretKeyRef:
