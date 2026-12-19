@@ -8,7 +8,7 @@
         // national wildfire app. The old NRP host is redirected by nginx; this
         // keeps GitHub Pages links working too.
         if (location.hostname.endsWith('github.io')) {
-            location.replace('https://forsys-agent.nrp-nautilus.io' +
+            location.replace('https://disturbance.nrp-nautilus.io' +
                 location.pathname.replace(/^\/forsys-agent/, '') + location.search + location.hash);
         }
     </script>

@@ -40,3 +40,11 @@ data:
         include /etc/nginx/glen/spa.conf;
     }
 
+    # The app was forsys-agent until it merged with disturbance-explorer and took
+    # over that app's host. Old links keep their path and query.
+    server {
+        listen 80;
+        server_name forsys-agent.nrp-nautilus.io;
+        return 301 https://disturbance.nrp-nautilus.io$request_uri;
+    }
+

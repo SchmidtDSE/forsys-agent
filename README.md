@@ -2,7 +2,7 @@
 
 **Where wildfire has burned across the country, and where to treat fuels next.**
 
-**Live:** <https://forsys-agent.nrp-nautilus.io>
+**Live:** <https://disturbance.nrp-nautilus.io>
 
 A [glen](https://github.com/SchmidtDSE/glen) v5.9 app with a map, a chat agent and two fixed reports.
 Every dataset is indexed to the H3 hex grid and queried in place on the lab's duckdb-geo server.
@@ -22,7 +22,7 @@ Every dataset is indexed to the H3 hex grid and queried in place on the lab's du
 This app merges two earlier ones (December 2026): this repo's **forsys-agent**, now the Plan tab, and
 **[disturbance-explorer](https://github.com/boettiger-lab/disturbance-explorer)**, whose California
 wildfire report was rebuilt on national data as the Fires tab, without its biodiversity sections.
-`forsys-agent.nrp-nautilus.io` redirects here.
+The app took over disturbance-explorer's host; `forsys-agent.nrp-nautilus.io` redirects here.
 
 The rest of this README is about the Plan tab, which is the novel part. The full algorithm write-up
 (every stage with its SQL, the ForSys-to-SQL mapping, verified numbers and the limits) is in
