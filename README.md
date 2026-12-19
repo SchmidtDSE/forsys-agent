@@ -1,20 +1,37 @@
-# forsys-agent
+# Wildfire in the United States
 
-**A proof of principle: the ForSys greedy spatial heuristic, executed as DuckDB SQL over an H3 hex grid.**
+**Where wildfire has burned across the country, and where to treat fuels next.**
+
+**Live:** <https://wildfire.nrp-nautilus.io>
+
+A [glen](https://github.com/SchmidtDSE/glen) v5.8 app with a map, a chat agent and two fixed reports.
+Every dataset is indexed to the H3 hex grid and queried in place on the lab's duckdb-geo server.
+
+- **Fires.** For the United States, one MTBS fire, a state, a county, a national forest or a drawn
+  area: fires and burned acres (MTBS, 1984–2024), burn severity, LANDFIRE vegetation and fuels,
+  Wildfire Hazard Potential and Wildfire Risk to Communities, land cover since the fire (Annual NLCD),
+  PAD-US land status, the wildland-urban interface and ICS-209-PLUS losses, fuel treatments in the ten
+  years before each fire (TWIG) with the high-severity share on treated and untreated ground, and the
+  same fires in other national products.
+- **Plan.** A fuel-treatment plan for a national forest, a HUC12 subwatershed or a drawn area, made by
+  the ForSys greedy spatial heuristic run as SQL, with sliders for the weights, project size, number
+  of projects, canopy threshold, recent-burn window and the land planned.
+- **View.** National fire, hazard, LANDFIRE, treatment, land-status and boundary layers.
+- **Chat.** An agent with the same data, which can choose a report's subject and set its controls.
+
+This app merges two earlier ones (December 2026): this repo's **forsys-agent**, now the Plan tab, and
+**[disturbance-explorer](https://github.com/boettiger-lab/disturbance-explorer)**, whose California
+wildfire report was rebuilt on national data as the Fires tab, without its biodiversity sections.
+`forsys-agent.nrp-nautilus.io` redirects here.
+
+The rest of this README is about the Plan tab, which is the novel part. The full algorithm write-up
+(every stage with its SQL, the ForSys-to-SQL mapping, verified numbers and the limits) is in
+[`about.html`](about.html), the app's **About** page.
 
 [ForSys](https://www.forsysplanning.org/) is the US Forest Service's spatial planning platform for
 landscape restoration and fuel management. This app reimplements its greedy project-building
-heuristic as SQL against cloud parquet — no solver, no R runtime, no precomputed adjacency table —
-and wraps it in a [geo-agent](https://github.com/SchmidtDSE/glen) map app so a planner can
-drive it in plain language.
-
-The default planning area is **Tahoe National Forest**: 6,329 treatment units at H3 resolution 8,
-about 1.15M acres. That is squarely inside ForSys's own stated operating range (project level
-~1,000 ha up to multi-regional efforts ~1M ha).
-
-The full algorithm write-up — every stage with its SQL, the ForSys→SQL mapping table, verified
-numbers, and the honest limits — is in [`about.html`](about.html), which is also the app's **About**
-page, linked from the chat footer via `links.docs`.
+heuristic as SQL against cloud parquet, with no solver, no R runtime and no precomputed adjacency
+table.
 
 ---
 
@@ -185,28 +202,30 @@ one statement.
 
 ## Verified result
 
-Weights 0.40 WUI exposure / 0.35 fuel hazard / 0.25 irrecoverable carbon, k=2 (19-cell, ~3,458-acre
-project areas), 8 projects, run against the live catalog:
+The Plan tab at its defaults for Tahoe National Forest (administrative boundary), run against the
+live catalog in December 2026: weights 0.40 communities nearby / 0.35 wildfire hazard / 0.25
+irrecoverable carbon, GAP 3 fee land, GAP 2 left out, burned since 2015 left out, canopy ≥ 20%, k=2
+(19-cell, ~3,570-acre project areas), 8 projects:
 
 ```
-6,329 GAP 3 units  →  569 removed by protection screen  →  5,223 eligible
-              →  1,711 valid seeds  →  8 ranked projects
+6,770 units (1.28M ac)  →  6,153 with GAP 3 fee land  →  5,499 after the GAP 1/2 screen
+        →  5,211 not burned since 2015  →  5,064 eligible  →  1,711 valid seeds  →  8 projects
 
-rank  patch_score      lat        lon      acres
-   1        13.81   39.5404  -120.8350      3458
-   2        13.62   39.2775  -120.8800      3458
-   3        13.53   39.3813  -120.2110      3458
-   4        13.49   39.2401  -120.1010      3458
-   5        13.41   39.2985  -120.2150      3458
-   6        13.32   39.5706  -120.5870      3458
-   7        13.30   39.5914  -120.8050      3458
-   8        13.27   39.1639  -120.1810      3458
+rank  patch_score      lat        lon    acres
+   1        13.62   39.5404  -120.8346    3567
+   2        13.50   39.5914  -120.8045    3565
+   3        13.17   39.5576  -120.7885    3568
+   4        13.09   39.2775  -120.8802    3578
+   5        13.00   39.5741  -120.8506    3565
+   6        12.67   39.3495  -120.8224    3577
+   7        12.54   39.5606  -120.6696    3571
+   8        12.49   39.3981  -121.1160    3565
 ```
 
-Scores decrease monotonically, as a greedy sequence must. Selections cluster near Truckee, Nevada
-City–Grass Valley and Downieville — the behaviour a WUI-weighted objective should produce, and a
-useful check that the moving-window exposure term works. Supporting figures from the same pipeline:
-63.2% of Tahoe NF units lie within 5 hex rings (~4.6 km) of mapped WUI; mean conifer share is 0.82.
+Scores decrease monotonically, as a greedy sequence must. Four of the eight lie within 2–4 km of
+Downieville and a fifth near Sierra City, on the North Yuba. 7% of the forest's
+units hold no PAD-US fee land (mostly private inholdings). Weighting carbon alone changes seven of the
+eight seeds. The first project is the same seed the earlier California-data version chose.
 
 ---
 
@@ -214,17 +233,24 @@ useful check that the moving-window exposure term works. Supporting figures from
 
 | Role | Collection | Source |
 |---|---|---|
-| Planning area (GAP 3) + protection screen | `pad-us-4.1-fee`, `pad-us-4.1-combined` | USGS GAP, PAD-US 4.1 |
-| Recent-burn exclusion | `calfire-2025-firep` | CAL FIRE FRAP |
-| Community exposure priority | `silvis-wui-2020` | SILVIS Lab WUI 1990–2020 v4 |
-| Fuel hazard priority | `cwhr13` (fractions asset) | CAL FIRE FRAP FVEG 2022 / CWHR |
-| Carbon priority | `irrecoverable-carbon` | Conservation International v2 (2025) — **CC BY-NC 4.0** |
-| Nameable planning areas | `usgs-wbd-hu12` | USGS Watershed Boundary Dataset (HUC12) |
-| Validation: actual treatments | `facts-common-attributes-2026-06` | USFS FACTS, EDW 2026-06-24 |
+| Fire perimeters, recent-burn exclusion | `mtbs-perimeters-1984-2024` | MTBS (USGS and USDA Forest Service) |
+| Burn severity | `mtbs-severity-1984-2024-conus`, `-ak` | MTBS thematic burn severity |
+| Ignitions and cause | `fpa-fod-1992-2024` | FPA-FOD, 7th edition (Short 2025) |
+| Incident losses | `ics-209-plus-1999-2020` | ICS-209-PLUS |
+| Other perimeters | `usgs-fires-2021-combined`, `fired-events-2001-2021` | USGS combined wildland fire dataset (to 2020); FIRED (to May 2021) |
+| Hazard priority and section | `whp-2023-continuous-conus`, `whp-2023-classified-conus` | USDA Forest Service Wildfire Hazard Potential 2023 |
+| Risk | `wrc-2-*-conus` | Wildfire Risk to Communities v2 |
+| Vegetation, fuels, canopy threshold | `landfire-2024-*` | LANDFIRE 2024 (2.5.0) |
+| Land cover since the fire | `nlcd-annual` | Annual NLCD Collection 1.2 |
+| Land planned, protection screen, land status | `pad-us-4.1-combined`, `pad-us-4.1-fee` | USGS GAP, PAD-US 4.1 |
+| Community exposure priority, WUI section | `silvis-wui-2020` | SILVIS Lab WUI 1990–2020 v4 |
+| Carbon priority | `irrecoverable-carbon` | Conservation International v2 (2025), **CC BY-NC 4.0** |
+| Treatments | `twig-treatment-index-2026-08`, `facts-common-attributes-2026-06` | TWIG interagency index (SWERI); USFS FACTS |
+| Planning areas and subjects | `usfs-administrative-forest`, `usgs-wbd-hu12`, `census-2024-state`, `census-2024-county` | USFS; USGS WBD; Census TIGER/Line 2024 |
 
-The FACTS layer is what lifts this above a demo: it is the agency's own record of completed
-activities, with `PURPOSE_CODE` marking fuels work. Asking whether the algorithm's top project areas
-coincide with where the Forest Service has actually been treating is a real external check.
+TWIG is what lifts the plan above a demo: it is the interagency record of completed fuels work. The
+Project areas table gives each project's share treated since 2015, an external check on whether the
+algorithm picks where agencies have actually been working.
 
 ---
 
@@ -247,52 +273,59 @@ Three traps, each of which silently produces a wrong number rather than an error
 ## Repository structure
 
 ```
-index.html          ← HTML shell; glen core JS/CSS from CDN, pinned to v4.0.0
-layers-input.json   ← map layers, LLM settings, welcome examples, links.docs → about.html
-system-prompt.md    ← the algorithm skeleton the agent executes
-about.html          ← the app's About page: full algorithm documentation
-k8s/                ← Kubernetes manifests (nginx + server-injected LLM key)
+index.html                ← HTML shell; glen core from the CDN, pinned to v5.8.0
+scripts/build-config.py   ← writes layers-input.json; edit this, not the JSON
+layers-input.json         ← generated: layers, subject tabs and kinds, controls, report sections
+sql/                      ← every report query; sql/tokens/ holds {{FIRES}} and {{PLAN_UNITS}}
+scripts/fill-sql.py       ← prints a report query with its tokens filled, for testing
+system-prompt.md          ← the agent's rules and the ForSys algorithm skeleton
+about.html                ← the app's About page: full algorithm documentation
+k8s/                      ← Kubernetes manifests (nginx + server-injected keys)
 ```
 
-No JavaScript here. The map, chat, agent and tool modules all load from the
-[geo-agent](https://github.com/SchmidtDSE/glen) CDN; this repo is configuration and
-documentation only.
+No JavaScript here. The map, chat, reports and controls load from the
+[glen](https://github.com/SchmidtDSE/glen) CDN.
 
 ---
+
+## Testing the SQL
+
+`scripts/fill-sql.py` prints a report query with its tokens filled as glen fills them, with the
+controls at their defaults unless given:
+
+```bash
+python3 scripts/fill-sql.py region US fires/summary years=2020,2024
+python3 scripts/fill-sql.py forest 99051700010343 projects/projects w_carbon=0.6   # Tahoe NF
+python3 scripts/fill-sql.py huc12 180201250601 plan_area/funnel                   # Fordyce Creek
+```
+
+Run the output on the duckdb-geo MCP server, the one the app uses, not in a local DuckDB: national H3
+joins take gigabytes.
 
 ## Local development
 
 ```bash
+python3 scripts/build-config.py     # after any change to the config
 python3 -m http.server 8000
-# open http://localhost:8000 and enter an API key in the settings panel
 ```
+
+The MCP and LLM routes are served by the deployment's nginx, so a local page has no chat or reports.
 
 ## Deployment
 
-### GitHub Pages
-
-`layers-input.json` ships an `llm.user_provided` block, so each visitor supplies their own API key
-(stored in the browser only). Enable Pages with **Settings → Pages → Source → GitHub Actions**; the
-workflow in `.github/workflows/gh-pages.yml` deploys on push to `main`.
-
-### Kubernetes
-
-Keys are injected server-side, so visitors need none.
+The Deployment `forsys-agent` runs in the NRP `biodiversity` namespace. Its init container clones this
+repo's `main` and copies `index.html`, `layers-input.json`, `system-prompt.md`, `about.html` and
+`sql/`, then fetches glen-template's shared nginx snippets (`nginx-v5`, by commit). nginx relays
+`/api/mcp` to the shared duckdb-geo server and `/api/llm/` to open-llm-proxy with this app's keys, so
+the browser holds none, and answers the old host `forsys-agent.nrp-nautilus.io` with a 301 to
+`wildfire.nrp-nautilus.io`.
 
 ```bash
-kubectl apply -f k8s/
+git push && kubectl apply -f k8s/ && kubectl rollout restart -f k8s/deployment.yaml   # push first: the pod git-clones
 kubectl rollout status -f k8s/deployment.yaml
 ```
 
-The pod git-clones this repo at startup, so **push before restarting** or you serve stale content:
-
-```bash
-git push && kubectl rollout restart -f k8s/deployment.yaml
-```
-
-Requires the `open-llm-proxy-secrets` secret in the target namespace. The init container copies
-`index.html`, `layers-input.json`, `system-prompt.md` **and `about.html`** — that last one is easy
-to forget when editing the manifest, and dropping it makes the About link 404.
+GitHub Pages still publishes this repo; `index.html` sends a github.io visitor to the NRP host.
 
 ---
 
@@ -313,7 +346,10 @@ Stated plainly, because they matter more than the capability:
   habitat restored. Those need treatment-effect models this catalog does not hold. This app
   prioritizes *where*, not *what treatment achieves*.
 - **Coarse operability screening.** Real plans screen slope, yarding distance and road access; only
-  vegetation, ownership and burn history are screened here.
+  canopy cover, ownership and burn history are screened here. The canopy and hazard inputs cover the
+  conterminous United States only.
+- **Project areas are listed, not drawn.** A glen layer can follow the controls but not yet the
+  report's subject, so the Plan tab cannot draw its own project areas. The chat can.
 - **Not a treatment prescription.** Output is a prioritization score under user-chosen weights. Real
   planning requires field verification, NEPA review and local knowledge.
 
