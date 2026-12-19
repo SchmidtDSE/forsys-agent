@@ -81,6 +81,11 @@ Deployment and Ingress were retired first: NRP's admission check refuses a secon
 host (`k8s/configmap.yaml`), so old links keep their path and query. `wildfire.nrp-nautilus.io` is
 another group's site (Wildfire Knowledge Graph); do not use it.
 
+Two Secrets in `biodiversity` came over from disturbance-explorer and are kept for a future text-query
+feature: `disturbance-text-query` (`decision-token`, `kev-token`, the OpenRouter tokens its
+text-query server used) and `disturbance-text-query-auth` (`token`, which the app's nginx sent to
+that server). Nothing mounts them now. Rename them for this app when a text-query server returns.
+
 ## Deploying
 
 ```bash
