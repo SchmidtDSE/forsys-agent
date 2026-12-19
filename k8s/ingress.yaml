@@ -16,8 +16,20 @@ spec:
   ingressClassName: haproxy
   tls:
     - hosts:
+        - disturbance.nrp-nautilus.io
         - forsys-agent.nrp-nautilus.io
   rules:
+    - host: disturbance.nrp-nautilus.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: forsys-agent
+                port:
+                  number: 80
+    # The app's old name. nginx redirects it to disturbance.nrp-nautilus.io.
     - host: forsys-agent.nrp-nautilus.io
       http:
         paths:

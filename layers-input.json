@@ -73,7 +73,7 @@
       "options": {
         "servers": [
           {
-            "url": "https://forsys-agent.nrp-nautilus.io/api/mcp",
+            "url": "https://disturbance.nrp-nautilus.io/api/mcp",
             "prompt": "geospatial-analyst"
           }
         ]
