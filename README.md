@@ -4,7 +4,7 @@
 
 **Live:** <https://wildfire.nrp-nautilus.io>
 
-A [glen](https://github.com/SchmidtDSE/glen) v5.8 app with a map, a chat agent and two fixed reports.
+A [glen](https://github.com/SchmidtDSE/glen) v5.9 app with a map, a chat agent and two fixed reports.
 Every dataset is indexed to the H3 hex grid and queried in place on the lab's duckdb-geo server.
 
 - **Fires.** For the United States, one MTBS fire, a state, a county, a national forest or a drawn
@@ -273,7 +273,7 @@ Three traps, each of which silently produces a wrong number rather than an error
 ## Repository structure
 
 ```
-index.html                ← HTML shell; glen core from the CDN, pinned to v5.8.0
+index.html                ← HTML shell; glen core from the CDN, pinned to v5.9.0
 scripts/build-config.py   ← writes layers-input.json; edit this, not the JSON
 layers-input.json         ← generated: layers, subject tabs and kinds, controls, report sections
 sql/                      ← every report query; sql/tokens/ holds {{FIRES}} and {{PLAN_UNITS}}
