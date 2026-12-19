@@ -81,6 +81,11 @@ Deployment and Ingress were retired first: NRP's admission check refuses a secon
 host (`k8s/configmap.yaml`), so old links keep their path and query. `wildfire.nrp-nautilus.io` is
 another group's site (Wildfire Knowledge Graph); do not use it.
 
+The app's second MCP server is [glen-mcp-opt](https://github.com/SchmidtDSE/glen-mcp-opt) at
+`glen-opt.nrp-nautilus.io` (namespace `schmidtdse`, owned by that repo). It is listed `optional`, so
+the app starts without it, and its `plan_projects` tool runs the Plan selection greedily or exactly.
+Being optional, its MCP prompt is not added: `system-prompt.md` carries what the agent needs.
+
 Two Secrets in `biodiversity` came over from disturbance-explorer and are kept for a future text-query
 feature: `disturbance-text-query` (`decision-token`, `kev-token`, the OpenRouter tokens its
 text-query server used) and `disturbance-text-query-auth` (`token`, which the app's nginx sent to

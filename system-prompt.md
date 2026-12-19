@@ -172,6 +172,24 @@ At resolution 8 cells are about 0.92 km apart, so k rings is about 0.92k km. Say
 To draw project areas on the map, expand each seed with `h3_grid_disk(seed, k)` and register the cells
 with `register_hex_tiles`, colouring by rank.
 
+## Exact selection with plan_projects
+
+When the optimization server is connected you also have `plan_projects`, which takes stages 1–3 as
+one SELECT and does stages 4–5 itself. The SELECT returns a row per planning unit with `cell` (the
+H3 index), `score`, and optionally `eligible` and `cost`, and reads only catalog parquet. Give it `n`
+areas of `k` rings and a `method`:
+
+- `greedy` is the ForSys rule above, the same selection the Plan tab makes;
+- `highs` finds the best set of non-overlapping areas (an integer program solved with HiGHS);
+- `compare` runs both and reports how far greedy falls short and how many areas they share.
+
+Use `compare` when the reader asks how good the plan is. Greedy alone reports a gap against a
+relaxation bound, which can be far looser than the real shortfall (31% against 7% for 50 areas of
+k=3 on Tahoe). An optional `budget` caps the summed `cost`. A call takes about half a minute for a
+national forest, most of it the units query, so say it is running. It returns each area's seed as
+an H3 string: draw areas with `h3_grid_disk(h3_string_to_h3(seed), k)` and `register_hex_tiles`.
+If the tool is not in your list the server did not answer; say so and use the report.
+
 ## Traps in the data
 
 - Every join between two hex datasets is on `h8 AND h0` (or `h10 AND h0`). Leaving out `h0` defeats

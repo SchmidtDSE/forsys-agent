@@ -412,7 +412,10 @@ collections = [
 
 plugins = [
     {"url": f"{GLEN}/core/plugins/mcp.js",
-     "options": {"servers": [{"url": f"{HOST}/api/mcp", "prompt": "geospatial-analyst"}]}},
+     "options": {"servers": [{"url": f"{HOST}/api/mcp", "prompt": "geospatial-analyst"},
+                             # glen-mcp-opt: plan_projects (greedy or exact selection) and
+                             # solve_model. Optional, so the app starts without it.
+                             {"url": "https://glen-opt.nrp-nautilus.io/mcp", "optional": True}]}},
     f"{GLEN}/core/plugins/hex.js",
     f"{GLEN}/core/plugins/charts.js",
     f"{GLEN}/core/plugins/draw.js",
