@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About — ForSys Agent</title>
+    <title>About — Wildfire in the United States</title>
     <style>
         :root {
             --bg: #ffffff;
@@ -130,12 +130,62 @@
     <div class="wrap">
         <a class="back" href="index.html">&larr; Back to the map</a>
 
-        <h1>ForSys Agent</h1>
+        <h1>Wildfire in the United States</h1>
         <p class="lede">
-            The ForSys greedy spatial heuristic for fuel-treatment and restoration planning,
-            executed entirely as DuckDB SQL over an H3 hex grid on cloud parquet. No solver, no
-            R runtime, no preprocessed adjacency table.
+            Where wildfire has burned across the country, and where to treat fuels next. Every
+            dataset is indexed to the H3 hex grid and queried in place, and both reports are fixed,
+            reviewable SQL.
         </p>
+
+        <p>
+            The app has two reports beside the chat and the map. <strong>Fires</strong> describes the
+            fires in the United States, a state, a county, a national forest, an area you draw, or one
+            fire. <strong>Plan</strong> builds a fuel-treatment plan for a national forest, a HUC12
+            subwatershed or an area you draw, by running the ForSys greedy spatial heuristic entirely as
+            DuckDB SQL: no solver, no R runtime, no preprocessed adjacency table. Most of this page
+            documents the Plan report, which is the novel part. The chat can answer questions the
+            reports do not, with the same data.
+        </p>
+
+        <h2>The Fires report</h2>
+
+        <p>
+            Perimeters are the Monitoring Trends in Burn Severity (MTBS) burned-area boundaries,
+            1984–2024, for every state. MTBS maps only large fires (1,000 acres or more in the West,
+            500 or more in the East), which burn most of the area but are not every fire; the Fire types
+            control separates wildfires from prescribed fires. Burned ground counts each
+            resolution-10 cell (about 3.7 acres) once, however many fires burned it. The report's
+            sections:
+        </p>
+
+        <ul>
+            <li><strong>Fires</strong>: count, burned acres, reburned ground, acres by year, state and
+                incident type, the largest fires, and cause from FPA-FOD ignition points.</li>
+            <li><strong>Burn severity</strong>: MTBS thematic severity in the year each fire burned.</li>
+            <li><strong>Vegetation and fuels</strong>: LANDFIRE 2024 vegetation type, departure from the
+                historical fire regime, and surface fuels on ground not burned since 1984.</li>
+            <li><strong>Hazard and risk</strong>: Wildfire Hazard Potential 2023 and the Wildfire Risk to
+                Communities burn probability, flame length and housing-unit risk over the whole
+                subject.</li>
+            <li><strong>Land cover since the fire</strong>: Annual NLCD forest before each fire and in
+                2025.</li>
+            <li><strong>Land status</strong>: PAD-US protection status and manager of the burned
+                ground.</li>
+            <li><strong>Communities</strong>: burned ground in the SILVIS wildland-urban interface,
+                housing units in the blocks it reached, and ICS-209-PLUS structures destroyed.</li>
+            <li><strong>Treated before it burned</strong>: burned ground with a completed TWIG fuel
+                treatment in the ten years before its fire, and its high-severity share beside
+                untreated ground.</li>
+            <li><strong>Fire records</strong>: the same fires in USGS combined perimeters (to 2020), FIRED (to May 2021),
+                FPA-FOD and ICS-209-PLUS.</li>
+        </ul>
+
+        <p>
+            Each section states its method under its cards, and the saved report carries every query
+            with its rows.
+        </p>
+
+        <h1>The Plan report: ForSys in SQL</h1>
 
         <h2>What ForSys is, and why this is possible</h2>
 
@@ -445,24 +495,39 @@ units AS (   -- a named subwatershed
             are wired up by default, and each illustrates a different aggregation discipline.
         </p>
 
-        <h3>Fuel hazard — fractional coverage</h3>
+        <h3>Wildfire hazard — a national index</h3>
 
         <p>
-            Conifer share of mapped area, from the CWHR 13-class habitat product. The
-            <em>fractions</em> asset carries one <code>(class, frac)</code> row per class present in each
-            cell, so composition is exact and mass-conserving. The companion <em>mode</em> asset
-            collapses each cell to its dominant class and biases per-class area in both directions — it
-            is for map styling, not for area.
+            The USDA Forest Service's Wildfire Hazard Potential 2023 (continuous index, 270&nbsp;m,
+            conterminous United States), which describes how likely and how intense fire is given
+            fuels, topography and weather. It is native at resolution 8, one row per cell. The index
+            is heavy-tailed (in the Sierra Nevada the 99th percentile is about 18,000 and the maximum
+            above 90,000), so it is log-scaled before normalizing, as housing density is.
         </p>
 
-        <pre><code>fuel AS (
-  SELECT c.h8,
-         SUM(CASE WHEN c.whr13num IN (31,32) THEN c.frac ELSE 0 END)
-           / NULLIF(SUM(c.frac), 0) AS conifer_frac
-  FROM units u
-  JOIN read_parquet('s3://public-ca30x30/cwhr13/hex-fractions/h0=*/data_0.parquet') c
-    ON c.h8 = u.h8 AND c.h0 = u.h0
-  GROUP BY c.h8
+        <pre><code>hazard AS (
+  SELECT w.h0, w.h8, AVG(w.whp_index) AS whp
+  FROM read_parquet('s3://public-fire/whp-2023-continuous-conus/hex/h0=*/data_0.parquet') w
+  SEMI JOIN units u ON w.h0 = u.h0 AND w.h8 = u.h8
+  WHERE NOT isnan(w.whp_index)
+  GROUP BY 1, 2
+)</code></pre>
+
+        <h3>Canopy cover — the treatment threshold</h3>
+
+        <p>
+            LANDFIRE 2024 forest canopy cover (30&nbsp;m, hexed at resolution 10) has rows only where
+            there is forest. Summing the 49 resolution-10 children of a unit and dividing by 49 gives
+            the unit's mean canopy cover with non-forest counted as zero. The threshold (20% by
+            default) keeps units with enough forest to be worth a mechanical treatment.
+        </p>
+
+        <pre><code>canopy AS (
+  SELECT c.h0, c.h8, SUM(c.cc) / 49.0 AS cc
+  FROM read_parquet('s3://public-landfire/landfire-2024-cc/hex/h0=*/data_0.parquet') c
+  SEMI JOIN units u ON c.h0 = u.h0 AND c.h8 = u.h8
+  WHERE NOT isnan(c.cc)
+  GROUP BY 1, 2
 )</code></pre>
 
         <h3>Irrecoverable carbon — raster hex, safe to SUM</h3>
@@ -491,19 +556,29 @@ units AS (   -- a named subwatershed
             <code>h3_grid_disk</code> — a moving-window aggregation, entirely set-at-a-time.
         </p>
 
-        <pre><code>wui AS (
-  SELECT h8, AVG(HUDEN2020) AS hu_den
-  FROM read_parquet('s3://public-wui/wui-2020/hex/h0=*/data_0.parquet')
-  WHERE h0 IN (SELECT h0 FROM scope) AND STATE = 'CA'
-  GROUP BY h8
+        <pre><code>ring AS (          -- every cell within 5 rings of the planning area
+  SELECT DISTINCT r.nb AS h8, h3_cell_to_parent(r.nb, 0) AS h0
+  FROM units u CROSS JOIN UNNEST(h3_grid_disk(u.h8, 5)) AS r(nb)
+),
+wui AS (
+  SELECT w.h0, w.h8, AVG(w.HUDEN2020) AS hu_den
+  FROM read_parquet('s3://public-wui/wui-2020/hex/h0=*/data_0.parquet') w
+  SEMI JOIN ring r ON w.h0 = r.h0 AND w.h8 = r.h8
+  GROUP BY 1, 2
 ),
 exposure AS (
   SELECT u.h8, COALESCE(MAX(w.hu_den), 0) AS nbr_hu_den
   FROM units u
   CROSS JOIN UNNEST(h3_grid_disk(u.h8, 5)) AS r(nb)   -- ~4.6 km at res 8
-  LEFT JOIN wui w ON w.h8 = r.nb
+  LEFT JOIN wui w ON w.h8 = r.nb AND w.h0 = h3_cell_to_parent(r.nb, 0)
   GROUP BY u.h8
 )</code></pre>
+
+        <p>
+            A ring cell can fall in another <code>h0</code> partition than its unit, so the ring's
+            partitions come from <code>h3_cell_to_parent(nb, 0)</code>, never from the planning
+            area's own.
+        </p>
 
         <div class="callout">
             <p>
@@ -523,22 +598,32 @@ exposure AS (
             uses <code>MAX(...) OVER ()</code> so the 0–1 range is relative to <em>this</em> planning
             area — normalizing against a global maximum would flatten every score toward zero. Housing
             density gets a <code>ln(1 + x)</code> transform because it spans four orders of magnitude
-            and would otherwise let one dense block dominate the objective.
+            and would otherwise let one dense block dominate the objective; the hazard index gets the
+            same transform. The weights are the reader's (sliders on the Plan tab), and the score is
+            their weighted mean, so weights need not sum to one.
         </p>
 
         <pre><code>avail AS (
   SELECT u.h8,
          0.40 * (ln(1 + e.nbr_hu_den) / MAX(ln(1 + e.nbr_hu_den)) OVER ())
-       + 0.35 * f.conifer_frac
+       + 0.35 * (ln(1 + h.whp) / MAX(ln(1 + h.whp)) OVER ())
        + 0.25 * (c.carbon_mg / MAX(c.carbon_mg) OVER ()) AS score
   FROM units u
-  JOIN fuel f     ON f.h8 = u.h8
+  JOIN gap3 g     ON g.h8 = u.h8                        -- multiple-use land only
+  JOIN hazard h   ON h.h8 = u.h8
   JOIN exposure e ON e.h8 = u.h8
-  LEFT JOIN carbon c ON c.h8 = u.h8
-  WHERE f.conifer_frac >= 0.25                          -- treatment threshold
+  LEFT JOIN canopy cc ON cc.h8 = u.h8
+  LEFT JOIN carbon c  ON c.h8 = u.h8
+  WHERE COALESCE(cc.cc, 0) >= 20                        -- treatment threshold
     AND u.h8 NOT IN (SELECT h8 FROM no_mech)            -- GAP 1/2 + wilderness
     AND u.h8 NOT IN (SELECT h8 FROM burned)             -- exclusion
 )</code></pre>
+
+        <p>
+            The app's query (<code>sql/tokens/plan_units.sql</code>) computes the same thing with each
+            screen as a column rather than a <code>WHERE</code>, so the Planning area section can report
+            how many units each screen removes.
+        </p>
 
         <p>The two exclusions are ordinary scans reduced to a bare list of cells:</p>
 
@@ -547,9 +632,10 @@ exposure AS (
   WHERE h0 IN (SELECT h0 FROM scope)
     AND (GAP_Sts IN ('1','2') OR IUCN_Cat IN ('Ia','Ib') OR Des_Tp IN ('WA','SW','RNA'))
 ),
-burned AS (       -- recently burned: fuels already reduced
-  SELECT DISTINCT h8 FROM read_parquet('s3://public-fire/calfire-2025/firep/hex/h0=*/data_0.parquet')
-  WHERE h0 IN (SELECT h0 FROM scope) AND YEAR_ >= 2015
+burned AS (       -- recently burned (MTBS, any type): fuels already reduced
+  SELECT DISTINCT f.h8 FROM read_parquet('s3://public-fire/mtbs-perimeters-1984-2024/hex/h0=*/data_0.parquet') f
+  SEMI JOIN units u ON f.h0 = u.h0 AND f.h8 = u.h8
+  WHERE year(f.Ig_Date) >= 2015
 )</code></pre>
 
         <h2>Stage 5 — Seed scoring</h2>
@@ -617,14 +703,18 @@ ORDER BY s.proj;</code></pre>
         <h2>Worked example — Tahoe National Forest</h2>
 
         <p>
-            Run against the live catalog with weights 0.40 WUI exposure / 0.35 fuel hazard / 0.25
-            irrecoverable carbon, k=2 project areas, 8 projects:
+            The Plan tab at its defaults, run against the live catalog in December 2026: Tahoe National
+            Forest's administrative boundary, weights 0.40 communities nearby / 0.35 wildfire hazard /
+            0.25 irrecoverable carbon, GAP 3 fee land only, GAP 2 left out, ground burned since 2015
+            left out, canopy cover at least 20%, k=2 project areas, 8 projects.
         </p>
 
         <div class="funnel">
-            <div><div class="n">6,329</div><div class="l">GAP 3 treatment units (res 8) ≈ 1.15M acres</div></div>
-            <div><div class="n">569</div><div class="l">removed by the GAP 1/2 protection screen</div></div>
-            <div><div class="n">5,223</div><div class="l">eligible after threshold + exclusions</div></div>
+            <div><div class="n">6,770</div><div class="l">planning units (res 8) ≈ 1.28M acres inside the boundary</div></div>
+            <div><div class="n">6,153</div><div class="l">with GAP 3 fee land</div></div>
+            <div><div class="n">5,499</div><div class="l">after the GAP 1/2 and wilderness screen</div></div>
+            <div><div class="n">5,211</div><div class="l">not burned since 2015</div></div>
+            <div><div class="n">5,064</div><div class="l">eligible, with enough canopy (≈ 954,000 acres)</div></div>
             <div><div class="n">1,711</div><div class="l">valid fully-eligible seeds</div></div>
             <div><div class="n">8</div><div class="l">non-overlapping ranked projects</div></div>
         </div>
@@ -635,25 +725,30 @@ ORDER BY s.proj;</code></pre>
                     <tr><th>Rank</th><th>Patch score</th><th>Lat</th><th>Lon</th><th>Acres</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>1</td><td>13.81</td><td>39.5404</td><td>−120.8350</td><td>3,458</td></tr>
-                    <tr><td>2</td><td>13.62</td><td>39.2775</td><td>−120.8800</td><td>3,458</td></tr>
-                    <tr><td>3</td><td>13.53</td><td>39.3813</td><td>−120.2110</td><td>3,458</td></tr>
-                    <tr><td>4</td><td>13.49</td><td>39.2401</td><td>−120.1010</td><td>3,458</td></tr>
-                    <tr><td>5</td><td>13.41</td><td>39.2985</td><td>−120.2150</td><td>3,458</td></tr>
-                    <tr><td>6</td><td>13.32</td><td>39.5706</td><td>−120.5870</td><td>3,458</td></tr>
-                    <tr><td>7</td><td>13.30</td><td>39.5914</td><td>−120.8050</td><td>3,458</td></tr>
-                    <tr><td>8</td><td>13.27</td><td>39.1639</td><td>−120.1810</td><td>3,458</td></tr>
+                    <tr><td>1</td><td>13.62</td><td>39.5404</td><td>−120.8346</td><td>3,567</td></tr>
+                    <tr><td>2</td><td>13.50</td><td>39.5914</td><td>−120.8045</td><td>3,565</td></tr>
+                    <tr><td>3</td><td>13.17</td><td>39.5576</td><td>−120.7885</td><td>3,568</td></tr>
+                    <tr><td>4</td><td>13.09</td><td>39.2775</td><td>−120.8802</td><td>3,578</td></tr>
+                    <tr><td>5</td><td>13.00</td><td>39.5741</td><td>−120.8506</td><td>3,565</td></tr>
+                    <tr><td>6</td><td>12.67</td><td>39.3495</td><td>−120.8224</td><td>3,577</td></tr>
+                    <tr><td>7</td><td>12.54</td><td>39.5606</td><td>−120.6696</td><td>3,571</td></tr>
+                    <tr><td>8</td><td>12.49</td><td>39.3981</td><td>−121.1160</td><td>3,565</td></tr>
                 </tbody>
             </table>
         </div>
 
         <p>
-            Scores decrease monotonically, as a greedy sequence must. The selections cluster near
-            Truckee, Nevada City–Grass Valley and Downieville — which is the behaviour a
-            WUI-weighted objective should produce, and a useful sanity check that the moving-window
-            exposure term is doing what it claims. Supporting figures from the same pipeline: 63.2%
-            of Tahoe National Forest treatment units lie within 5 hex rings (~4.6 km) of mapped WUI,
-            and mean conifer share across the forest is 0.82.
+            Scores decrease monotonically, as a greedy sequence must. Four of the eight projects lie
+            within 2–4 km of Downieville and a fifth near Sierra City, on the North Yuba, where the
+            hazard index is high and homes are near. 7% of the
+            forest's planning units hold no PAD-US fee land at all, mostly private inholdings, and are
+            never planned. Weighting carbon alone (0/0/1) changes seven of the eight seeds.
+        </p>
+
+        <p>
+            An earlier version of this app ran on California data (CWHR conifer share as the hazard
+            term and CAL FIRE perimeters as the recent-burn screen) and chose its first project at the
+            same seed, 39.5404, −120.835.
         </p>
 
         <h2>Datasets</h2>
@@ -664,22 +759,26 @@ ORDER BY s.proj;</code></pre>
                     <tr><th>Role</th><th>Dataset</th><th>Source</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>Planning area (GAP 3) + protection screen</td><td><code>pad-us-4.1-fee</code>, <code>pad-us-4.1-combined</code></td><td>USGS Gap Analysis Project, PAD-US 4.1</td></tr>
-                    <tr><td>Recent-burn exclusion</td><td><code>calfire-2025-firep</code></td><td>CAL FIRE FRAP fire perimeters</td></tr>
+                    <tr><td>Planning areas: national forests</td><td><code>usfs-administrative-forest</code></td><td>USDA Forest Service administrative forest boundaries</td></tr>
+                    <tr><td>Planning areas: subwatersheds</td><td><code>usgs-wbd-hu12</code></td><td>USGS Watershed Boundary Dataset (HUC12)</td></tr>
+                    <tr><td>Land planned (GAP 3) and protection screen</td><td><code>pad-us-4.1-combined</code></td><td>USGS Gap Analysis Project, PAD-US 4.1</td></tr>
+                    <tr><td>Recent-burn exclusion</td><td><code>mtbs-perimeters-1984-2024</code></td><td>MTBS burned-area boundaries (USGS and USDA Forest Service)</td></tr>
+                    <tr><td>Canopy threshold</td><td><code>landfire-2024-cc</code></td><td>LANDFIRE 2024 forest canopy cover</td></tr>
+                    <tr><td>Hazard priority</td><td><code>whp-2023-continuous-conus</code></td><td>USDA Forest Service Wildfire Hazard Potential 2023</td></tr>
                     <tr><td>Community exposure priority</td><td><code>silvis-wui-2020</code></td><td>SILVIS Lab WUI 1990–2020 v4</td></tr>
-                    <tr><td>Fuel hazard priority</td><td><code>cwhr13</code> (fractions asset)</td><td>CAL FIRE FRAP FVEG 2022 / CWHR</td></tr>
                     <tr><td>Carbon priority</td><td><code>irrecoverable-carbon</code></td><td>Conservation International v2 (2025), after Noon et al. 2022 — CC BY-NC 4.0</td></tr>
-                    <tr><td>Nameable planning areas</td><td><code>usgs-wbd-hu12</code></td><td>USGS Watershed Boundary Dataset (HUC12)</td></tr>
-                    <tr><td>Validation: actual treatments</td><td><code>facts-common-attributes-2026-06</code></td><td>USFS FACTS, EDW extract 2026-06-24</td></tr>
+                    <tr><td>Treatments already done</td><td><code>twig-treatment-index-2026-08</code>, <code>facts-common-attributes-2026-06</code></td><td>TWIG interagency fuel treatment index (SWERI); USFS FACTS, EDW extract 2026-06-24</td></tr>
                 </tbody>
             </table>
         </div>
 
         <p>
-            The FACTS layer is what makes this more than a demo: it is the Forest Service's own record
-            of activities actually completed, with a <code>PURPOSE_CODE</code> identifying fuels work.
-            Asking whether the algorithm's top project areas coincide with where the agency has really
-            been treating is a genuine external check on the formulation.
+            The treatment records are what make this more than a demo. TWIG compiles the Forest
+            Service's FACTS with Interior's NFPORS, the state foresters' records and IFPRS, so it is
+            the interagency record of work actually completed. The Project areas table gives each
+            project's share of units treated since 2015, and asking whether the algorithm's top
+            project areas coincide with where agencies have really been treating is an external check
+            on the formulation.
         </p>
 
         <h2>What this does not do</h2>
@@ -709,7 +808,9 @@ ORDER BY s.proj;</code></pre>
             </li>
             <li>
                 <strong>Coarse operability screening.</strong> Real plans screen on slope, yarding
-                distance and road access. Only vegetation, ownership and burn history are screened here.
+                distance and road access. Only canopy cover, ownership and burn history are screened
+                here. The canopy and hazard inputs cover the conterminous United States, so a plan in
+                Alaska or Hawaii has no eligible units.
             </li>
             <li>
                 <strong>Not a treatment prescription.</strong> Output is a prioritization score under
@@ -717,6 +818,14 @@ ORDER BY s.proj;</code></pre>
                 knowledge.
             </li>
         </ul>
+
+        <h2>Drawing the project areas</h2>
+
+        <p>
+            The Plan tab lists and charts the project areas but does not draw them: a glen map layer
+            can follow the controls but not yet the report's subject. Ask the chat to draw them, which
+            expands each seed with <code>h3_grid_disk</code> and registers the cells as a hex layer.
+        </p>
 
         <h2>References</h2>
 

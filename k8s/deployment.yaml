@@ -37,6 +37,9 @@ spec:
           # chat footer via `links.docs` in layers-input.json. Without this copy
           # the About link 404s.
           cp /tmp/repo/about.html /usr/share/nginx/html/
+          # The Fires and Plan reports read their SQL from sql/ at run time
+          # (layers-input.json names each file). Without it every report card fails.
+          cp -r /tmp/repo/sql /usr/share/nginx/html/
           # The shared nginx snippets (glen-ops#340): glen-template's nginx-v5, fetched
           # by commit, since anyone who can push to glen-template can move a tag (glen-ops#365).
           git init -q /tmp/glen
@@ -71,7 +74,7 @@ spec:
         # attaches the bearer token, so the browser never holds the token
         # (geo-query#453). Absolute, because GLEN does new URL(mcp_url).
         - name: MCP_SERVER_URL
-          value: "https://forsys-agent.nrp-nautilus.io/api/mcp"
+          value: "https://wildfire.nrp-nautilus.io/api/mcp"
         - name: MCP_AUTH_TOKEN
           valueFrom:
             secretKeyRef:

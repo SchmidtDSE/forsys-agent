@@ -1,67 +1,89 @@
-# AI Agent Guide — forsys-agent
+# AI Agent Guide — the wildfire app (repo: forsys-agent)
 
-A [geo-agent](https://github.com/SchmidtDSE/glen) client app. **Do not write JavaScript
-here** — the map, chat, agent and tool modules load from the geo-agent CDN. This repo is
-configuration and documentation only.
+A [glen](https://github.com/SchmidtDSE/glen) v5 client app, served at
+<https://wildfire.nrp-nautilus.io>. **Do not write JavaScript here.** The map, chat, reports and
+controls load from the glen CDN. This repo is configuration, SQL and documentation.
 
 The authoritative guide for how a client app is structured, the full `layers-input.json` schema, and
 the deployment patterns is
-[glen-template/AGENTS.md](https://github.com/SchmidtDSE/glen-template/blob/main/AGENTS.md).
-Read that first. Only the app-specific notes below are additional.
+[glen-template/AGENTS.md](https://github.com/SchmidtDSE/glen-template/blob/main/AGENTS.md), and the
+report, subject-tab and controls schema is glen's `docs/guide/configuration.md` at the pinned tag.
+Read those first. Only the app-specific notes below are additional.
 
 ## What this app is
 
-A proof of principle that the [ForSys](https://www.forsysplanning.org/) greedy spatial heuristic for
-fuel-treatment planning can be executed as DuckDB SQL over an H3 hex grid, rather than as an R
-program over a precomputed stand adjacency graph. `about.html` is the algorithm documentation and
-doubles as the app's About page; `README.md` covers the same ground for developers. Keep the two in
-sync — they intentionally overlap.
+The national wildfire app. It merged two earlier apps in December 2026:
+
+- **forsys-agent** (this repo): the ForSys greedy spatial heuristic for fuel-treatment planning,
+  executed as DuckDB SQL over an H3 hex grid. It is now the **Plan** tab.
+- **disturbance-explorer** (boettiger-lab): a wildfire report for California. Its fire, severity,
+  LANDFIRE, land cover, land status and records sections were rebuilt on national data (MTBS, PAD-US,
+  SILVIS, TWIG) as the **Fires** tab. Its biodiversity content (CWHR habitats, SGCN ranges, MoBI, the
+  ESA document reader and species distribution models) was dropped.
+
+The two tabs are glen v5.8's subject tabs (`subject.tabs`, glen#627): one report, two groups of
+subject kinds, each section shown only for its kinds (`when.kind`).
+
+`about.html` is the About page and documents the Plan algorithm; `README.md` covers the same ground for
+developers. Keep the two in sync: they intentionally overlap.
 
 ## Files
 
 | File | Role |
 |---|---|
-| `index.html` | Shell. Loads glen core **v4.0.0** from the CDN (4 places; the plugins in `layers-input.json` carry the same tag). Third-party `integrity=` hashes are copied verbatim — never hand-edit one. |
-| `layers-input.json` | Layers, LLM settings, welcome examples. `links.docs: "about.html"` is what renders the **About** link in the chat footer. |
-| `system-prompt.md` | The algorithm skeleton the agent executes. |
-| `about.html` | The About page — full algorithm write-up. |
+| `index.html` | Shell. Loads glen core from the CDN at **v5.9.0** (one place; the plugins in `layers-input.json` carry the same tag). glen core adds MapLibre and the chat libraries with their integrity hashes. |
+| `scripts/build-config.py` | **Writes `layers-input.json`.** Edit this, run it, and commit both. Never hand-edit `layers-input.json`: the next build overwrites it. |
+| `layers-input.json` | Generated: layers, subject kinds and tabs, controls, report sections, welcome text. |
+| `sql/` | Every report query, one file each, named from `layers-input.json`. `sql/tokens/` holds the shared `{{FIRES}}` and `{{PLAN_UNITS}}` tokens. |
+| `scripts/fill-sql.py` | Prints one report query with its tokens filled as glen fills them, to run on the duckdb-geo MCP server. |
+| `system-prompt.md` | The agent's rules for wildfire data and the ForSys algorithm skeleton. |
+| `about.html` | The About page (header nav and chat footer). |
 
 ## App-specific gotchas
 
-- **`about.html` must be copied by the k8s init container.** `k8s/deployment.yaml` copies four files,
-  not the template's three. Dropping the fourth makes the About link 404 with no other symptom.
+- **The init container copies `about.html` and `sql/`** besides the template's three files. Dropping
+  `sql/` makes every report card fail; dropping `about.html` makes the About link 404.
+- **Test every changed query on the MCP server** with `scripts/fill-sql.py` before shipping, for each
+  subject kind its `when` names. National joins (the United States, a large state) are the slow cases.
 - **The system prompt deliberately contains SQL.** The template guide says keep SQL out of the system
-  prompt because `get_stac_details` supplies paths and schemas at runtime — correct, and the reason
-  the skeleton there uses `<<placeholder>>` paths the agent must fill from `get_stac_details`. The
-  *algorithm structure* is the exception the guide allows: it is domain context no tool can provide.
-  Keep it that way — add algorithm shape, never hardcoded paths or column listings.
-- **Verified numbers appear in three files** (`about.html`, `README.md`, and the funnel in
-  `about.html`). If the pipeline or weights change, re-run against the live catalog and update all of
-  them, or delete the figures. Do not let stale numbers stand.
-- **PMTiles carry only a subset of parquet columns.** Every `tooltip_fields` and `default_filter`
-  field in `layers-input.json` was verified against the PMTiles vector-layer metadata. Verify again
-  before adding one — a wrong name fails silently.
-- **A leading `~` on a model id is OpenRouter's floating alias** — `~deepseek/deepseek-v4-flash-latest`
-  "always redirects to the latest model in the DeepSeek V4 Flash family" (OpenRouter's own
-  description). All 11 tilde ids on OpenRouter end in `-latest`; pinned/dated ids carry no tilde.
-  geo-agent does not interpret the tilde — it passes the string through — so this is purely an
-  upstream convention. Keep "Latest" in the label so the floating behaviour is visible to users.
-- **No markdown in `welcome.message` or `welcome.examples`.** geo-agent renders both with
-  `escapeHtml` (chat-ui.js), not through `marked` — unlike normal chat messages. Any `**bold**` shows
-  up as literal asterisks. Keep the welcome text plain prose.
+  prompt because `get_stac_details` supplies paths and schemas at runtime. The *algorithm structure*
+  is the exception it allows: domain context no tool can provide. Keep `<<placeholder>>` paths there;
+  add algorithm shape, never hardcoded paths or column listings. The report SQL under `sql/` is
+  different: it is fixed and reviewable, so it names real paths.
+- **Verified numbers appear in `about.html` and `README.md`** (the Tahoe worked example). If the plan
+  SQL, the defaults or the data change, re-run against the live catalog and update both, or delete the
+  figures. Do not let stale numbers stand.
+- **PMTiles carry only a subset of parquet columns.** Every `tooltip_fields`, `default_filter` and
+  subject `boundary` field was checked against the PMTiles vector-layer metadata. Check again before
+  adding one: a wrong name fails silently.
+- **MTBS tiles have no numeric year.** The perimeter layer and the One fire outlines filter on
+  `["to-number", ["slice", ["get", "Ig_Date"], 0, 4]]` against the Fire years tokens (glen#604).
+- **LANDFIRE EVT, FVT and EVC are not on the layer panel.** Their 300–900 classes make a tile URL past
+  glen's 8,000-character limit (glen#630), so glen would list them as not drawn. The report still reads
+  EVT through SQL.
+- **No markdown in `welcome.message` or `welcome.examples`.** glen renders both with `escapeHtml`, not
+  through `marked`. Keep the welcome text plain prose.
 - **PAD-US: screen protection status on `combined`, never on `fee`.** Designations overlay fee
   ownership and are absent from `fee`. Granite Chief Wilderness (GAP 1, ~27k acres) sits inside Tahoe
   NF but appears only in `combined`. The first version of this app got this wrong: the exclusion
   matched zero cells and the algorithm would site mechanical treatment inside designated wilderness.
-  This applies to the map layers too — the `gap1-no-mech` layer is on `combined-pmtiles` for the same
-  reason. GAP 3 = focal candidates; GAP 1/2 = excluded; absent from PAD-US = private land.
+  GAP 3 = focal candidates; GAP 1/2 = excluded; absent from PAD-US = private land.
 - **`h0` in every hex-to-hex join.** This is the dominant performance lever, not a micro-optimization.
-  See `README.md` → Aggregation discipline.
+  After `h3_grid_disk`, take a ring cell's `h0` from `h3_cell_to_parent(nb, 0)`.
+- **A leading `~` on a model id is OpenRouter's floating alias** (`~vendor/model-latest`). glen passes
+  it through. Keep "Latest" in the label so the floating behaviour is visible to users.
+
+## Hosts
+
+`wildfire.nrp-nautilus.io` is the app. `forsys-agent.nrp-nautilus.io` routes to the same pod, where
+nginx answers it with a 301 to the new host (`k8s/configmap.yaml`), so old links keep their path and
+query. `disturbance.nrp-nautilus.io` belongs to the disturbance-explorer repo's own Deployment; its
+redirect is that repo's change, not this one's.
 
 ## Deploying
 
 ```bash
-git push && kubectl rollout restart -f k8s/deployment.yaml   # push FIRST — the pod git-clones
+git push && kubectl apply -f k8s/ && kubectl rollout restart -f k8s/deployment.yaml   # push FIRST — the pod git-clones
 kubectl rollout status -f k8s/deployment.yaml
 ```
 
