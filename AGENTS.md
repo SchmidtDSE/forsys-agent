@@ -1,7 +1,7 @@
 # AI Agent Guide — the wildfire app (repo: forsys-agent)
 
 A [glen](https://github.com/SchmidtDSE/glen) v5 client app, served at
-<https://wildfire.nrp-nautilus.io>. **Do not write JavaScript here.** The map, chat, reports and
+<https://forsys-agent.nrp-nautilus.io>. **Do not write JavaScript here.** The map, chat, reports and
 controls load from the glen CDN. This repo is configuration, SQL and documentation.
 
 The authoritative guide for how a client app is structured, the full `layers-input.json` schema, and
@@ -75,9 +75,9 @@ developers. Keep the two in sync: they intentionally overlap.
 
 ## Hosts
 
-`wildfire.nrp-nautilus.io` is the app. `forsys-agent.nrp-nautilus.io` routes to the same pod, where
-nginx answers it with a 301 to the new host (`k8s/configmap.yaml`), so old links keep their path and
-query. `disturbance.nrp-nautilus.io` belongs to the disturbance-explorer repo's own Deployment; its
+`forsys-agent.nrp-nautilus.io` is the app's host for now. `wildfire.nrp-nautilus.io` is taken by
+another group's site (Wildfire Knowledge Graph), and NRP's admission check refuses a second Ingress
+for a host, so pick a free name before renaming. `disturbance.nrp-nautilus.io` belongs to the disturbance-explorer repo's own Deployment; its
 redirect is that repo's change, not this one's.
 
 ## Deploying

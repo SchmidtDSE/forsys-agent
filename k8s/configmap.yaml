@@ -40,10 +40,3 @@ data:
         include /etc/nginx/glen/spa.conf;
     }
 
-    # The app was forsys-agent until it merged with disturbance-explorer into the
-    # national wildfire app. Old links keep their path and query.
-    server {
-        listen 80;
-        server_name forsys-agent.nrp-nautilus.io;
-        return 301 https://wildfire.nrp-nautilus.io$request_uri;
-    }
