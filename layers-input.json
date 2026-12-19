@@ -75,6 +75,10 @@
           {
             "url": "https://disturbance.nrp-nautilus.io/api/mcp",
             "prompt": "geospatial-analyst"
+          },
+          {
+            "url": "https://glen-opt.nrp-nautilus.io/mcp",
+            "optional": true
           }
         ]
       }
