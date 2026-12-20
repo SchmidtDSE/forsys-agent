@@ -190,6 +190,15 @@ national forest, most of it the units query, so say it is running. It returns ea
 an H3 string: draw areas with `h3_grid_disk(h3_string_to_h3(seed), k)` and `register_hex_tiles`.
 If the tool is not in your list the server did not answer; say so and use the report.
 
+`shape='grown'` builds areas the way Planscape's Patchmax does instead of as rings: each grows from
+a seed by adding the adjacent eligible unit with the highest score, up to `area_units` (default the
+ring size for `k`), `max_acres` or `max_cost` per area. Grown areas follow the best ground, so each
+scores higher, but their irregular shapes leave gaps and fewer fit. With a few areas grown wins;
+with many, rings can win by a wide margin. When the reader asks for many areas, run both shapes and
+report both. Grown areas come back with their `cells` as H3 strings: draw those, not
+`h3_grid_disk`. For grown areas greedy's stated gap is close to the real shortfall (on Tahoe it was
+exact), unlike rings; use `compare` when the reader wants the best set itself.
+
 ## Traps in the data
 
 - Every join between two hex datasets is on `h8 AND h0` (or `h10 AND h0`). Leaving out `h0` defeats
