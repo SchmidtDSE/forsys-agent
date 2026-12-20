@@ -46,6 +46,30 @@ Shasta-Trinity   2     19       1,859 100   934.17   965.36   3.3%   56/100  0.3
 
 The Fordyce Creek HUC12 has only 10 candidates at k=2 and was not worth comparing.
 
+## In the browser (DuckDB-wasm)
+
+Could the Plan SQL run in the browser, on geo-query-wasm instead of the duckdb-geo server? We ran its
+two halves through geo-query-wasm's engine (commit `b440692`, DuckDB 1.5.4, duckdb-wasm
+1.33.1-dev57.0) in headless Chrome 159, reading NRP's S3 directly, with Tahoe at the defaults.
+
+```
+step                                     browser   requests   read     peak memory   server
+planning units (sql/tokens/plan_units)   523 s     7,635      885 MB   4.2 GB        about 9 s
+greedy selection, k=2, n=8               0.4 s     0          -        0.6 GB
+greedy selection, k=3, n=50              0.7 s     0          -        0.6 GB        0.72 s
+```
+
+- Both halves give the server's answers: 6,770 units and 5,064 eligible, then 1,711 candidates and
+  a total of 104.08 for 8 areas, 943 candidates and 848.81 for 50 areas (48 placed).
+- Selection is not the problem. The recursive greedy CTE over 5,064 units passed inline runs in under
+  a second, as fast as on the server.
+- Building the planning units is. Its semi-joins against eight national hex datasets send 7,635
+  serial range requests, and the tab peaked at 4.2 GB, next to WebAssembly's 4 GB cap. That is too
+  slow for a person waiting and too close to the memory limit to rely on.
+- So the browser path needs the units precomputed: one small file per planning area with the
+  columns the score uses (geo-query-wasm's "small per-region files"), or the units query run on the
+  server and only selection in the browser. The SQL greedy itself needs no change.
+
 ## Reproducing
 
 ```bash
