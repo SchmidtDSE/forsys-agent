@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent
-GLEN = "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0"
+GLEN = "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0"
 S3 = "https://s3-west.nrp-nautilus.io"
 HOST = "https://disturbance.nrp-nautilus.io"
 
@@ -416,7 +416,12 @@ plugins = [
                              # glen-mcp-opt: plan_projects (greedy or exact selection) and
                              # solve_model. Optional, so the app starts without it.
                              {"url": "https://glen-opt.nrp-nautilus.io/mcp", "optional": True}]}},
-    f"{GLEN}/core/plugins/hex.js",
+    # The Plan tab's project areas on the map, rebuilt with the subject and the settings (glen#626).
+    {"url": f"{GLEN}/core/plugins/hex.js",
+     "options": {"layers": [{"layer_id": "plan-projects", "display_name": "Project areas (rank)",
+                             "sql": "\n".join(l for l in (APP / "sql/plan/project_cells.sql").read_text().splitlines()
+                                               if not l.lstrip().startswith("--")),
+                             "agg": "MIN", "value_column": "proj", "when": {"tab": "plan"}}]}},
     f"{GLEN}/core/plugins/charts.js",
     f"{GLEN}/core/plugins/draw.js",
     {"url": f"{GLEN}/core/plugins/uploads.js", "options": {}},

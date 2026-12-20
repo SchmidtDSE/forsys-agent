@@ -69,7 +69,7 @@
   },
   "plugins": [
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/mcp.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/mcp.js",
       "options": {
         "servers": [
           {
@@ -83,15 +83,31 @@
         ]
       }
     },
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/hex.js",
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/charts.js",
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/draw.js",
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/uploads.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/hex.js",
+      "options": {
+        "layers": [
+          {
+            "layer_id": "plan-projects",
+            "display_name": "Project areas (rank)",
+            "sql": "WITH RECURSIVE u AS MATERIALIZED ({{PLAN_UNITS}}),\ne AS MATERIALIZED (SELECT h0, h8, score FROM u WHERE eligible),\npatch AS MATERIALIZED (\n  SELECT s.h8 AS seed, SUM(x.score) AS patch_score\n  FROM e s CROSS JOIN UNNEST(h3_grid_disk(s.h8, {{K}})) AS r(nb)\n  JOIN e x ON x.h8 = r.nb\n  GROUP BY s.h8 HAVING COUNT(*) = 1 + 3 * {{K}} * ({{K}} + 1)),\nstep AS (\n  SELECT 1 AS proj, seed, [seed] AS claimed\n  FROM (SELECT seed FROM patch ORDER BY patch_score DESC, seed LIMIT 1)\n  UNION ALL\n  SELECT s.proj + 1, nxt.seed, list_append(s.claimed, nxt.seed)\n  FROM step s, LATERAL (\n    SELECT p.seed FROM patch p\n    WHERE NOT EXISTS (SELECT 1 FROM UNNEST(s.claimed) AS c(cs) WHERE h3_grid_distance(p.seed, cs) <= 2 * {{K}})\n    ORDER BY p.patch_score DESC, p.seed LIMIT 1) nxt\n  WHERE s.proj < {{N_PROJECTS}}),\ncells AS (\n  SELECT st.proj, r.nb AS h8\n  FROM step st CROSS JOIN UNNEST(h3_grid_disk(st.seed, {{K}})) AS r(nb))\nSELECT h8, proj FROM cells",
+            "agg": "MIN",
+            "value_column": "proj",
+            "when": {
+              "tab": "plan"
+            }
+          }
+        ]
+      }
+    },
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/charts.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/draw.js",
+    {
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/uploads.js",
       "options": {}
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/controls.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/controls.js",
       "options": {
         "controls": [
           {
@@ -468,7 +484,7 @@
       }
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/geolocate.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/geolocate.js",
       "options": {
         "button": true,
         "agent_tool": false
