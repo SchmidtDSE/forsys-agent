@@ -69,7 +69,7 @@
   },
   "plugins": [
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.11.0/core/plugins/mcp.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/mcp.js",
       "options": {
         "servers": [
           {
@@ -83,15 +83,15 @@
         ]
       }
     },
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.11.0/core/plugins/hex.js",
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.11.0/core/plugins/charts.js",
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.11.0/core/plugins/draw.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/hex.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/charts.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/draw.js",
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.11.0/core/plugins/uploads.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/uploads.js",
       "options": {}
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.11.0/core/plugins/controls.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/controls.js",
       "options": {
         "controls": [
           {
@@ -468,7 +468,7 @@
       }
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.11.0/core/plugins/geolocate.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/geolocate.js",
       "options": {
         "button": true,
         "agent_tool": false
@@ -1690,8 +1690,8 @@
   ],
   "collections": [
     {
-      "collection_id": "mtbs-perimeters-1984-2024",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/mtbs-perimeters-1984-2024/stac-collection.json",
+      "collection_id": "fire/mtbs-perimeters-1984-2024",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/mtbs-perimeters-1984-2024/collection.json",
       "assets": [
         {
           "id": "mtbs-perimeters-1984-2024-pmtiles",
@@ -1743,8 +1743,8 @@
       ]
     },
     {
-      "collection_id": "usgs-fires-2021-combined",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/usgs-fires-2021/combined/stac-collection.json",
+      "collection_id": "fire/usgs-fires-2021/combined",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/usgs-fires-2021/combined/collection.json",
       "assets": [
         {
           "id": "combined-pmtiles",
@@ -1761,8 +1761,8 @@
       ]
     },
     {
-      "collection_id": "fpa-fod-1992-2024",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/fpa-fod-1992-2024/stac-collection.json",
+      "collection_id": "fire/fpa-fod-1992-2024",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/fpa-fod-1992-2024/collection.json",
       "assets": [
         {
           "id": "fpa-fod-1992-2024-pmtiles",
@@ -1779,8 +1779,8 @@
       ]
     },
     {
-      "collection_id": "mtbs-severity-1984-2024-conus",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/mtbs-severity-1984-2024-conus/stac-collection.json",
+      "collection_id": "fire/mtbs-severity-1984-2024-conus",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/mtbs-severity-1984-2024-conus/collection.json",
       "assets": [
         {
           "id": "mtbs-severity-conus-cog-2024",
@@ -1949,8 +1949,8 @@
       ]
     },
     {
-      "collection_id": "whp-2023-classified-conus",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/whp-2023-classified-conus/stac-collection.json",
+      "collection_id": "fire/whp-2023-classified-conus",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/whp-2023-classified-conus/collection.json",
       "assets": [
         {
           "id": "whp-2023-classified-conus-cog",
@@ -1961,8 +1961,8 @@
       ]
     },
     {
-      "collection_id": "wrc-2-bp-conus",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/wrc-2-bp-conus/stac-collection.json",
+      "collection_id": "fire/wrc-2-bp-conus",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/wrc-2-bp-conus/collection.json",
       "assets": [
         {
           "id": "wrc-2-bp-conus-cog",
@@ -1973,8 +1973,8 @@
       ]
     },
     {
-      "collection_id": "wrc-2-cfl-conus",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/wrc-2-cfl-conus/stac-collection.json",
+      "collection_id": "fire/wrc-2-cfl-conus",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/wrc-2-cfl-conus/collection.json",
       "assets": [
         {
           "id": "wrc-2-cfl-conus-cog",
@@ -1985,8 +1985,8 @@
       ]
     },
     {
-      "collection_id": "wrc-2-pa-hurisk-conus",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/wrc-2-pa-hurisk-conus/stac-collection.json",
+      "collection_id": "fire/wrc-2-pa-hurisk-conus",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/wrc-2-pa-hurisk-conus/collection.json",
       "assets": [
         {
           "id": "wrc-2-pa-hurisk-conus-cog",
@@ -1997,8 +1997,8 @@
       ]
     },
     {
-      "collection_id": "wrc-2-exposure-conus",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/wrc-2-exposure-conus/stac-collection.json",
+      "collection_id": "fire/wrc-2-exposure-conus",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/wrc-2-exposure-conus/collection.json",
       "assets": [
         {
           "id": "wrc-2-exposure-conus-cog",
@@ -2009,8 +2009,8 @@
       ]
     },
     {
-      "collection_id": "silvis-wui-2020",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-wui/stac-collection.json",
+      "collection_id": "wui",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-wui/collection.json",
       "assets": [
         {
           "id": "wui-2020-pmtiles",
@@ -2035,8 +2035,8 @@
       ]
     },
     {
-      "collection_id": "landfire-2024-vcc",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-vcc/stac-collection.json",
+      "collection_id": "landfire/landfire-2024-vcc",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-vcc/collection.json",
       "assets": [
         {
           "id": "vcc-cog",
@@ -2047,8 +2047,8 @@
       ]
     },
     {
-      "collection_id": "landfire-2024-fbfm40",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-fbfm40/stac-collection.json",
+      "collection_id": "landfire/landfire-2024-fbfm40",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-fbfm40/collection.json",
       "assets": [
         {
           "id": "fbfm40-cog",
@@ -2059,8 +2059,8 @@
       ]
     },
     {
-      "collection_id": "landfire-2024-fbfm13",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-fbfm13/stac-collection.json",
+      "collection_id": "landfire/landfire-2024-fbfm13",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-fbfm13/collection.json",
       "assets": [
         {
           "id": "fbfm13-cog",
@@ -2071,8 +2071,8 @@
       ]
     },
     {
-      "collection_id": "landfire-2024-cc",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-cc/stac-collection.json",
+      "collection_id": "landfire/landfire-2024-cc",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-cc/collection.json",
       "assets": [
         {
           "id": "cc-cog",
@@ -2083,8 +2083,8 @@
       ]
     },
     {
-      "collection_id": "landfire-2024-ch",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-ch/stac-collection.json",
+      "collection_id": "landfire/landfire-2024-ch",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-ch/collection.json",
       "assets": [
         {
           "id": "ch-cog",
@@ -2095,8 +2095,8 @@
       ]
     },
     {
-      "collection_id": "landfire-2024-cbh",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-cbh/stac-collection.json",
+      "collection_id": "landfire/landfire-2024-cbh",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-cbh/collection.json",
       "assets": [
         {
           "id": "cbh-cog",
@@ -2107,8 +2107,8 @@
       ]
     },
     {
-      "collection_id": "landfire-2024-cbd",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-cbd/stac-collection.json",
+      "collection_id": "landfire/landfire-2024-cbd",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-cbd/collection.json",
       "assets": [
         {
           "id": "cbd-cog",
@@ -2119,8 +2119,8 @@
       ]
     },
     {
-      "collection_id": "landfire-2024-fvc",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-fvc/stac-collection.json",
+      "collection_id": "landfire/landfire-2024-fvc",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-fvc/collection.json",
       "assets": [
         {
           "id": "fvc-cog",
@@ -2131,8 +2131,8 @@
       ]
     },
     {
-      "collection_id": "landfire-2024-fvh",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-fvh/stac-collection.json",
+      "collection_id": "landfire/landfire-2024-fvh",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-fvh/collection.json",
       "assets": [
         {
           "id": "fvh-cog",
@@ -2143,8 +2143,8 @@
       ]
     },
     {
-      "collection_id": "landfire-2024-evh",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-evh/stac-collection.json",
+      "collection_id": "landfire/landfire-2024-evh",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-evh/collection.json",
       "assets": [
         {
           "id": "evh-cog",
@@ -2155,8 +2155,8 @@
       ]
     },
     {
-      "collection_id": "twig-treatment-index-2026-08",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/twig-treatment-index-2026-08/stac-collection.json",
+      "collection_id": "fire/twig-treatment-index-2026-08",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/twig-treatment-index-2026-08/collection.json",
       "assets": [
         {
           "id": "twig-treatment-index-2026-08-pmtiles",
@@ -2182,8 +2182,8 @@
       ]
     },
     {
-      "collection_id": "facts-common-attributes-2026-06",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-facts/common-attributes-2026-06/stac-collection.json",
+      "collection_id": "facts/common-attributes-2026-06",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-facts/common-attributes-2026-06/collection.json",
       "assets": [
         {
           "id": "common-attributes-2026-06-pmtiles",
@@ -2227,8 +2227,8 @@
       ]
     },
     {
-      "collection_id": "pad-us-4.1-combined",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-padus/padus-4-1/combined/stac-collection.json",
+      "collection_id": "padus/padus-4-1/combined",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-padus/padus-4-1/combined/collection.json",
       "assets": [
         {
           "id": "combined-pmtiles",
@@ -2323,8 +2323,8 @@
       ]
     },
     {
-      "collection_id": "usfs-administrative-forest",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-usfs/administrative-forest/stac-collection.json",
+      "collection_id": "usfs/administrative-forest",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-usfs/administrative-forest/collection.json",
       "assets": [
         {
           "id": "administrative-forest-pmtiles",
@@ -2340,8 +2340,8 @@
       ]
     },
     {
-      "collection_id": "usfs-roadless-areas-2001",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-usfs/roadless-areas-2001/stac-collection.json",
+      "collection_id": "usfs/roadless-areas-2001",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-usfs/roadless-areas-2001/collection.json",
       "assets": [
         {
           "id": "roadless-areas-2001-pmtiles",
@@ -2358,8 +2358,8 @@
       ]
     },
     {
-      "collection_id": "usgs-wbd-hu12",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-usgs-wbd/wbd/hu12/stac-collection.json",
+      "collection_id": "usgs-wbd/wbd/hu12",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-usgs-wbd/wbd/hu12/collection.json",
       "assets": [
         {
           "id": "hu12-pmtiles",
@@ -2376,8 +2376,8 @@
       ]
     },
     {
-      "collection_id": "census-2024-state",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-census/census-2024/state/stac-collection.json",
+      "collection_id": "census/census-2024/state",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-census/census-2024/state/collection.json",
       "assets": [
         {
           "id": "state-pmtiles",
@@ -2392,8 +2392,8 @@
       ]
     },
     {
-      "collection_id": "census-2024-county",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-census/census-2024/county/stac-collection.json",
+      "collection_id": "census/census-2024/county",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-census/census-2024/county/collection.json",
       "assets": [
         {
           "id": "county-pmtiles",
@@ -2408,8 +2408,8 @@
       ]
     },
     {
-      "collection_id": "irrecoverable-carbon",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-carbon/stac-collection.json",
+      "collection_id": "carbon",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-carbon/collection.json",
       "assets": [
         {
           "id": "v2-irrecoverable-2024-cog",
@@ -2421,7 +2421,7 @@
       ]
     },
     {
-      "collection_id": "nlcd-annual",
+      "collection_id": "land-cover/nlcd",
       "collection_url": "https://s3-west.nrp-nautilus.io/public-land-cover/nlcd/collection.json",
       "assets": [
         {
@@ -2515,8 +2515,8 @@
       ]
     },
     {
-      "collection_id": "usfs-ids-damage-1997-2025",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-usfs/ids-damage-1997-2025/stac-collection.json",
+      "collection_id": "usfs/ids-damage-1997-2025",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-usfs/ids-damage-1997-2025/collection.json",
       "assets": [
         {
           "id": "ids-damage-1997-2025-pmtiles",
