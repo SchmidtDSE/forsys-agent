@@ -196,7 +196,8 @@ ring size for `k`), `max_acres` or `max_cost` per area. Grown areas follow the b
 scores higher, but their irregular shapes leave gaps and fewer fit. With a few areas grown wins;
 with many, rings can win by a wide margin. When the reader asks for many areas, run both shapes and
 report both. Grown areas come back with their `cells` as H3 strings: draw those, not
-`h3_grid_disk`. For grown areas greedy's stated gap is tight, so `compare` is not needed to judge it.
+`h3_grid_disk`. For grown areas greedy's stated gap is close to the real shortfall (on Tahoe it was
+exact), unlike rings; use `compare` when the reader wants the best set itself.
 
 ## Traps in the data
 
