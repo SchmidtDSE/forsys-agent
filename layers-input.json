@@ -673,8 +673,8 @@
           "search",
           "map"
         ],
-        "search": "SELECT huc12 AS id, name, concat_ws(' · ', huc12, states, printf('%,.0f acres', areaacres)) AS label, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-usgs-wbd/wbd/hu12.parquet') WHERE name ILIKE '%{{QUERY}}%' ORDER BY length(name), name LIMIT 12",
-        "lookup": "SELECT huc12 AS id, name, concat_ws(' · ', huc12, states, printf('%,.0f acres', areaacres)) AS label, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-usgs-wbd/wbd/hu12.parquet') WHERE huc12 = '{{ID}}'",
+        "search": "SELECT huc12 AS id, name, concat_ws(' · ', huc12, states, printf('%,.0f acres', areaacres)) AS label, ST_XMin(shape) AS xmin, ST_YMin(shape) AS ymin, ST_XMax(shape) AS xmax, ST_YMax(shape) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-usgs-wbd/wbd/hu12.parquet') WHERE name ILIKE '%{{QUERY}}%' ORDER BY length(name), name LIMIT 12",
+        "lookup": "SELECT huc12 AS id, name, concat_ws(' · ', huc12, states, printf('%,.0f acres', areaacres)) AS label, ST_XMin(shape) AS xmin, ST_YMin(shape) AS ymin, ST_XMax(shape) AS xmax, ST_YMax(shape) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-usgs-wbd/wbd/hu12.parquet') WHERE huc12 = '{{ID}}'",
         "cells": "SELECT DISTINCT h0, h8, NULL::UBIGINT AS h10 FROM read_parquet('s3://public-usgs-wbd/wbd/hu12/hex/h0=*/data_0.parquet') WHERE huc12 = '{{ID}}'",
         "boundary": {
           "url": "https://s3-west.nrp-nautilus.io/public-usgs-wbd/wbd/hu12.pmtiles",

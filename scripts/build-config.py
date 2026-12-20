@@ -40,7 +40,7 @@ forest_boundary = {"url": f"{S3}/public-usfs/administrative-forest.pmtiles", "so
                    "id_prop": "ADMINFORES", "name_prop": "FORESTNAME"}
 county_search = (f"SELECT c.GEOID AS id, c.NAMELSAD || ', ' || s.STUSPS AS name, {BBOX.replace('geom', 'c.geom')} "
                  f"FROM {COUNTY_PQ} c JOIN (SELECT STATEFP, STUSPS FROM {STATE_PQ}) s USING (STATEFP)")
-hu12_search = f"SELECT huc12 AS id, name, concat_ws(' · ', huc12, states, printf('%,.0f acres', areaacres)) AS label, {BBOX} FROM {HU12_PQ}"
+hu12_search = f"SELECT huc12 AS id, name, concat_ws(' · ', huc12, states, printf('%,.0f acres', areaacres)) AS label, {BBOX.replace('geom', 'shape')} FROM {HU12_PQ}"  # WBD's geometry column is shape
 
 subject = {
     "label": "Subject",
