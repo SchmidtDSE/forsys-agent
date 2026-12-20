@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent
-GLEN = "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.11.0"
+GLEN = "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0"
 S3 = "https://s3-west.nrp-nautilus.io"
 HOST = "https://disturbance.nrp-nautilus.io"
 
@@ -317,34 +317,34 @@ def cog(cid, url, asset, name, group, **kw):
     return {"collection_id": cid, "collection_url": url, "assets": [a]}
 
 def lf(v, name, **kw):
-    return cog(f"landfire-2024-{v}", f"{S3}/public-landfire/landfire-2024-{v}/stac-collection.json", f"{v}-cog",
+    return cog(f"landfire/landfire-2024-{v}", f"{S3}/public-landfire/landfire-2024-{v}/collection.json", f"{v}-cog",
                f"{name} (LANDFIRE 2024)", "Vegetation and fuels (LANDFIRE)", **kw)
 
 sev_years = [y for y in range(2024, 1983, -1) if y not in (2004, 2017)]
 collections = [
-    vec("mtbs-perimeters-1984-2024", f"{S3}/public-fire/mtbs-perimeters-1984-2024/stac-collection.json",
+    vec("fire/mtbs-perimeters-1984-2024", f"{S3}/public-fire/mtbs-perimeters-1984-2024/collection.json",
         "mtbs-perimeters-1984-2024-pmtiles", "Fire perimeters, MTBS (1984–2024; follows Fire years)", "Fire history", True,
         tooltip_fields=["Incid_Name", "Incid_Type", "Ig_Date", "BurnBndAc"], default_filter=YEAR_FILTER),
-    vec("usgs-fires-2021-combined", f"{S3}/public-fire/usgs-fires-2021/combined/stac-collection.json",
+    vec("fire/usgs-fires-2021/combined", f"{S3}/public-fire/usgs-fires-2021/combined/collection.json",
         "combined-pmtiles", "Fire perimeters, USGS combined (1878–2020)", "Fire history",
         tooltip_fields=["Listed_Fire_Names", "Fire_Year", "Assigned_Fire_Type", "GIS_Acres"]),
-    vec("fpa-fod-1992-2024", f"{S3}/public-fire/fpa-fod-1992-2024/stac-collection.json",
+    vec("fire/fpa-fod-1992-2024", f"{S3}/public-fire/fpa-fod-1992-2024/collection.json",
         "fpa-fod-1992-2024-pmtiles", "Ignitions, FPA-FOD (1992–2024)", "Fire history",
         tooltip_fields=["FIRE_NAME", "FIRE_YEAR", "NWCG_GENERAL_CAUSE", "FIRE_SIZE"]),
-    cog("mtbs-severity-1984-2024-conus", f"{S3}/public-fire/mtbs-severity-1984-2024-conus/stac-collection.json",
+    cog("fire/mtbs-severity-1984-2024-conus", f"{S3}/public-fire/mtbs-severity-1984-2024-conus/collection.json",
         "mtbs-severity-conus-cog-2024", "Burn severity, MTBS (by year)", "Fire history",
         versions=[{"label": str(y), "asset_id": f"mtbs-severity-conus-cog-{y}"} for y in sev_years]),
-    cog("whp-2023-classified-conus", f"{S3}/public-fire/whp-2023-classified-conus/stac-collection.json",
+    cog("fire/whp-2023-classified-conus", f"{S3}/public-fire/whp-2023-classified-conus/collection.json",
         "whp-2023-classified-conus-cog", "Wildfire hazard potential (2023)", "Hazard and risk"),
-    cog("wrc-2-bp-conus", f"{S3}/public-fire/wrc-2-bp-conus/stac-collection.json",
+    cog("fire/wrc-2-bp-conus", f"{S3}/public-fire/wrc-2-bp-conus/collection.json",
         "wrc-2-bp-conus-cog", "Burn probability (Wildfire Risk to Communities)", "Hazard and risk"),
-    cog("wrc-2-cfl-conus", f"{S3}/public-fire/wrc-2-cfl-conus/stac-collection.json",
+    cog("fire/wrc-2-cfl-conus", f"{S3}/public-fire/wrc-2-cfl-conus/collection.json",
         "wrc-2-cfl-conus-cog", "Conditional flame length (Wildfire Risk to Communities)", "Hazard and risk"),
-    cog("wrc-2-pa-hurisk-conus", f"{S3}/public-fire/wrc-2-pa-hurisk-conus/stac-collection.json",
+    cog("fire/wrc-2-pa-hurisk-conus", f"{S3}/public-fire/wrc-2-pa-hurisk-conus/collection.json",
         "wrc-2-pa-hurisk-conus-cog", "Risk to homes (Wildfire Risk to Communities)", "Hazard and risk"),
-    cog("wrc-2-exposure-conus", f"{S3}/public-fire/wrc-2-exposure-conus/stac-collection.json",
+    cog("fire/wrc-2-exposure-conus", f"{S3}/public-fire/wrc-2-exposure-conus/collection.json",
         "wrc-2-exposure-conus-cog", "Exposure type (Wildfire Risk to Communities)", "Hazard and risk"),
-    vec("silvis-wui-2020", f"{S3}/public-wui/stac-collection.json", "wui-2020-pmtiles",
+    vec("wui", f"{S3}/public-wui/collection.json", "wui-2020-pmtiles",
         "Wildland-urban interface (SILVIS 2020)", "Hazard and risk",
         default_filter=["!=", ["get", "WUIFLAG2020"], 0],
         tooltip_fields=["WUICLASS2020", "HUDEN2020", "POP2020", "STATE"]),
@@ -358,17 +358,17 @@ collections = [
     lf("fvc", "Fuel vegetation cover"),
     lf("fvh", "Fuel vegetation height"),
     lf("evh", "Existing vegetation height"),
-    vec("twig-treatment-index-2026-08", f"{S3}/public-fire/twig-treatment-index-2026-08/stac-collection.json",
+    vec("fire/twig-treatment-index-2026-08", f"{S3}/public-fire/twig-treatment-index-2026-08/collection.json",
         "twig-treatment-index-2026-08-pmtiles", "Fuel treatments, interagency (TWIG)", "Treatments",
         default_filter=["==", ["get", "status"], "Completed"],
         tooltip_fields=["twig_category", "activity", "treatment_date", "agency", "acres"]),
-    vec("facts-common-attributes-2026-06", f"{S3}/public-facts/common-attributes-2026-06/stac-collection.json",
+    vec("facts/common-attributes-2026-06", f"{S3}/public-facts/common-attributes-2026-06/collection.json",
         "common-attributes-2026-06-pmtiles", "Forest Service fuels treatments, FACTS (2015+)", "Treatments",
         default_filter=["all", ["match", ["get", "PURPOSE_CODE"], ["FUEL", "FTI", "FTM", "FTF"], True, False],
                         [">=", ["get", "FISCAL_YEAR_COMPLETED"], 2015]],
         tooltip_fields=["ACTIVITY", "PURPOSE_CODE", "FISCAL_YEAR_COMPLETED", "GIS_ACRES", "ADMIN_FOREST"]),
-    {"collection_id": "pad-us-4.1-combined",
-     "collection_url": f"{S3}/public-padus/padus-4-1/combined/stac-collection.json",
+    {"collection_id": "padus/padus-4-1/combined",
+     "collection_url": f"{S3}/public-padus/padus-4-1/combined/collection.json",
      "assets": [
          {"id": "combined-pmtiles", "alias": "gap1-no-mech", "display_name": "GAP 1 and wilderness: no mechanical treatment",
           "group": "Land status", "visible": False,
@@ -385,27 +385,27 @@ collections = [
           "default_filter": ["==", ["get", "GAP_Sts"], "2"],
           "tooltip_fields": ["Unit_Nm", "GAP_Sts", "Des_Tp", "Mang_Name", "Own_Type"]},
      ]},
-    vec("usfs-administrative-forest", f"{S3}/public-usfs/administrative-forest/stac-collection.json",
+    vec("usfs/administrative-forest", f"{S3}/public-usfs/administrative-forest/collection.json",
         "administrative-forest-pmtiles", "National forest boundaries", "Land status",
         tooltip_fields=["FORESTNAME", "REGION", "GIS_ACRES"]),
-    vec("usfs-roadless-areas-2001", f"{S3}/public-usfs/roadless-areas-2001/stac-collection.json",
+    vec("usfs/roadless-areas-2001", f"{S3}/public-usfs/roadless-areas-2001/collection.json",
         "roadless-areas-2001-pmtiles", "Inventoried roadless areas (2001)", "Land status",
         tooltip_fields=["NAME", "FOREST", "CATEGORY", "ACRES"]),
-    vec("usgs-wbd-hu12", f"{S3}/public-usgs-wbd/wbd/hu12/stac-collection.json", "hu12-pmtiles",
+    vec("usgs-wbd/wbd/hu12", f"{S3}/public-usgs-wbd/wbd/hu12/collection.json", "hu12-pmtiles",
         "HUC12 subwatersheds", "Boundaries", tooltip_fields=["name", "huc12", "areaacres", "states"]),
-    vec("census-2024-state", f"{S3}/public-census/census-2024/state/stac-collection.json", "state-pmtiles",
+    vec("census/census-2024/state", f"{S3}/public-census/census-2024/state/collection.json", "state-pmtiles",
         "States", "Boundaries", tooltip_fields=["NAME", "STUSPS"]),
-    vec("census-2024-county", f"{S3}/public-census/census-2024/county/stac-collection.json", "county-pmtiles",
+    vec("census/census-2024/county", f"{S3}/public-census/census-2024/county/collection.json", "county-pmtiles",
         "Counties", "Boundaries", tooltip_fields=["NAMELSAD", "GEOID"]),
-    cog("irrecoverable-carbon", f"{S3}/public-carbon/stac-collection.json", "v2-irrecoverable-2024-cog",
+    cog("carbon", f"{S3}/public-carbon/collection.json", "v2-irrecoverable-2024-cog",
         "Irrecoverable carbon 2024 (Mg C/ha)", "Land cover", legend_label="Mg C / ha"),
-    {"collection_id": "nlcd-annual", "collection_url": f"{S3}/public-land-cover/nlcd/collection.json",
+    {"collection_id": "land-cover/nlcd", "collection_url": f"{S3}/public-land-cover/nlcd/collection.json",
      "assets": [{"id": "nlcd-cog-2025", "display_name": "Land cover by year (Annual NLCD 1985–2025)", "group": "Land cover",
                  "visible": False,
                  "versions": [{"label": str(y), "asset_id": f"nlcd-cog-{y}"} for y in
                               [2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2010, 2005, 2001,
                                2000, 1998, 1996, 1994, 1990, 1985]]}]},
-    vec("usfs-ids-damage-1997-2025", f"{S3}/public-usfs/ids-damage-1997-2025/stac-collection.json",
+    vec("usfs/ids-damage-1997-2025", f"{S3}/public-usfs/ids-damage-1997-2025/collection.json",
         "ids-damage-1997-2025-pmtiles", "Insect and disease damage (USFS aerial survey)", "Land cover",
         tooltip_fields=None),
 ]
