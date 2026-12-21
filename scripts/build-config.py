@@ -50,6 +50,8 @@ subject = {
     ],
     "region": {
         "id": "US", "label": "United States", "kind_label": "All fires",
+        # a click on a fire perimeter over the national view opens that fire's report (glen#647)
+        "pick": {"map": "fire"},
         # Read only by sections that the region does not show (fuels, hazard); the
         # FIRES token reads no subject cells for the region.
         "cells": f"SELECT DISTINCT h0, h8, NULL::UBIGINT AS h10 FROM {STATE_HEX}",

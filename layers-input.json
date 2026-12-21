@@ -531,6 +531,9 @@
       "id": "US",
       "label": "United States",
       "kind_label": "All fires",
+      "pick": {
+        "map": "fire"
+      },
       "cells": "SELECT DISTINCT h0, h8, NULL::UBIGINT AS h10 FROM read_parquet('s3://public-census/census-2024/state/hex/h0=*/data_0.parquet')"
     },
     "kinds": [
