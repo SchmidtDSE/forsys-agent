@@ -82,7 +82,9 @@ host (`k8s/configmap.yaml`), so old links keep their path and query. `wildfire.n
 another group's site (Wildfire Knowledge Graph); do not use it.
 
 The app's second MCP server is [glen-mcp-opt](https://github.com/SchmidtDSE/glen-mcp-opt) at
-`glen-opt.nrp-nautilus.io` (namespace `schmidtdse`, owned by that repo). It is listed `optional`, so
+`glen-opt.nrp-nautilus.io` (namespace `schmidtdse`, owned by that repo). The browser calls it at
+`/api/mcp-opt`, where nginx adds this app's bearer token (Secret `glen-mcp-opt-auth`, key `token`; the
+same value is key `forsys-agent` of `schmidtdse/glen-mcp-opt-tokens`). It is listed `optional`, so
 the app starts without it, and its `plan_projects` tool runs the Plan selection greedily or exactly.
 Being optional, its MCP prompt is not added: `system-prompt.md` carries what the agent needs.
 

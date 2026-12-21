@@ -80,6 +80,15 @@ spec:
             secretKeyRef:
               name: duckdb-mcp-auth
               key: MCP_AUTH_TOKEN
+        # This app's token in glen-opt's token Secret (schmidtdse/glen-mcp-opt-tokens,
+        # key forsys-agent); nginx attaches it on /api/mcp-opt.
+        - name: GLEN_OPT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: glen-mcp-opt-auth
+              key: token
+        - name: APP_NGINX_VARS
+          value: '${GLEN_OPT_TOKEN}'
         - name: LLM_ENDPOINT
           value: "https://open-llm-proxy.nrp-nautilus.io/v1"
         - name: PROXY_KEY
