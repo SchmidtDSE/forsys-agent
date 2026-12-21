@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: forsys-agent
+  name: us-wildfire
   namespace: biodiversity
   labels:
-    app: forsys-agent
+    app: us-wildfire
 spec:
   type: ClusterIP
   selector:
-    app: forsys-agent
+    app: us-wildfire
   ports:
     - protocol: TCP
       port: 80

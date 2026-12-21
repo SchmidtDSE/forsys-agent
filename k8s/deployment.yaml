@@ -1,10 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: forsys-agent
+  name: us-wildfire
   namespace: biodiversity
   labels:
-    app: forsys-agent
+    app: us-wildfire
 spec:
   replicas: 1
   strategy:
@@ -14,11 +14,11 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app: forsys-agent
+      app: us-wildfire
   template:
     metadata:
       labels:
-        app: forsys-agent
+        app: us-wildfire
     spec:
       initContainers:
       - name: git-clone
@@ -29,7 +29,7 @@ spec:
         - |
           # Clone the app repo. NOTE: create this repo on GitHub before the
           # first deploy — the init container has no fallback if the clone fails.
-          git clone --depth 1 https://github.com/SchmidtDSE/forsys-agent.git /tmp/repo
+          git clone --depth 1 https://github.com/SchmidtDSE/us-wildfire.git /tmp/repo
           cp /tmp/repo/index.html /usr/share/nginx/html/
           cp /tmp/repo/layers-input.json /usr/share/nginx/html/
           cp /tmp/repo/system-prompt.md /usr/share/nginx/html/
@@ -60,6 +60,7 @@ spec:
         - name: TMPDIR
           value: "/tmp"
         # Per-app values for the shared nginx snippets (glen-template nginx/render.sh).
+        # Still forsys-agent: the app's name in glen-ops APPS.md, which glen-ops renames.
         - name: GLEN_APP
           value: "forsys-agent"
         - name: LLM_UPSTREAM
@@ -74,7 +75,7 @@ spec:
         # attaches the bearer token, so the browser never holds the token
         # (geo-query#453). Absolute, because GLEN does new URL(mcp_url).
         - name: MCP_SERVER_URL
-          value: "https://disturbance.nrp-nautilus.io/api/mcp"
+          value: "https://us-wildfire.nrp-nautilus.io/api/mcp"
         - name: MCP_AUTH_TOKEN
           valueFrom:
             secretKeyRef:
@@ -136,10 +137,10 @@ spec:
         emptyDir: {}
       - name: config-template
         configMap:
-          name: forsys-agent-config
+          name: us-wildfire-config
       - name: nginx-template
         configMap:
-          name: forsys-agent-nginx
+          name: us-wildfire-nginx
       - name: nginx-conf-d
         emptyDir: {}
       - name: glen-nginx
