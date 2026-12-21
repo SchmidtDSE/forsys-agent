@@ -7,7 +7,7 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent.parent
 GLEN = "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0"
 S3 = "https://s3-west.nrp-nautilus.io"
-HOST = "https://disturbance.nrp-nautilus.io"
+HOST = "https://us-wildfire.nrp-nautilus.io"
 
 FIRE_KINDS = ["region", "fire", "state", "county", "nf", "area"]
 AREA_KINDS = ["state", "county", "nf", "area"]          # fires tab, with ground of their own
@@ -436,7 +436,7 @@ cfg = {
     "header": {"enabled": True, "mode": "solid", "title": "Wildfire in the United States",
                "nav": [{"label": "About", "href": "about.html", "external": False, "icon": "info"},
                        {"label": "Data", "href": "#data", "external": False, "icon": "database"},
-                       {"label": "Source", "href": "https://github.com/SchmidtDSE/forsys-agent", "external": True, "icon": "github"}]},
+                       {"label": "Source", "href": "https://github.com/SchmidtDSE/us-wildfire", "external": True, "icon": "github"}]},
     "theme": {"mode": "light", "primary": "#b4441c"},
     "sidebar": {"default_width": 640},
     "view": {"center": [-98.5, 39.5], "zoom": 3.6},
@@ -452,7 +452,7 @@ cfg = {
             "Rerun the Tahoe plan weighting carbon at 0.6 and tell me which project areas changed.",
             "Which of the top project areas overlap fuel treatments already completed since 2015?",
         ]},
-    "links": {"github": "https://github.com/SchmidtDSE/forsys-agent", "docs": "about.html", "carbon": True},
+    "links": {"github": "https://github.com/SchmidtDSE/us-wildfire", "docs": "about.html", "carbon": True},
     "export": True,
     "max_queries_in_flight": 16,
     "format": {"pct_decimals": 1},

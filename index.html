@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <script>
         // This app was forsys-agent (on GitHub Pages, then NRP) and is now the
-        // national wildfire app. The old NRP host is redirected by nginx; this
-        // keeps GitHub Pages links working too.
+        // national wildfire app, us-wildfire. Its old NRP hosts are redirected by
+        // nginx; this sends the GitHub Pages copy to the app too.
         if (location.hostname.endsWith('github.io')) {
-            location.replace('https://disturbance.nrp-nautilus.io' +
-                location.pathname.replace(/^\/forsys-agent/, '') + location.search + location.hash);
+            location.replace('https://us-wildfire.nrp-nautilus.io' +
+                location.pathname.replace(/^\/(forsys-agent|us-wildfire)/, '') + location.search + location.hash);
         }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

@@ -21,7 +21,7 @@
       },
       {
         "label": "Source",
-        "href": "https://github.com/SchmidtDSE/forsys-agent",
+        "href": "https://github.com/SchmidtDSE/us-wildfire",
         "external": true,
         "icon": "github"
       }
@@ -58,7 +58,7 @@
     ]
   },
   "links": {
-    "github": "https://github.com/SchmidtDSE/forsys-agent",
+    "github": "https://github.com/SchmidtDSE/us-wildfire",
     "docs": "about.html",
     "carbon": true
   },
@@ -73,11 +73,11 @@
       "options": {
         "servers": [
           {
-            "url": "https://disturbance.nrp-nautilus.io/api/mcp",
+            "url": "https://us-wildfire.nrp-nautilus.io/api/mcp",
             "prompt": "geospatial-analyst"
           },
           {
-            "url": "https://disturbance.nrp-nautilus.io/api/mcp-opt",
+            "url": "https://glen-opt.nrp-nautilus.io/mcp",
             "optional": true
           }
         ]

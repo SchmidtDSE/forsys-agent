@@ -2,9 +2,9 @@
 
 **Where wildfire has burned across the country, and where to treat fuels next.**
 
-**Live:** <https://disturbance.nrp-nautilus.io>
+**Live:** <https://us-wildfire.nrp-nautilus.io>
 
-A [glen](https://github.com/SchmidtDSE/glen) v5.11 app with a map, a chat agent and two fixed reports.
+A [glen](https://github.com/SchmidtDSE/glen) v5.14 app with a map, a chat agent and two fixed reports.
 Every dataset is indexed to the H3 hex grid and queried in place on the lab's duckdb-geo server.
 
 - **Fires.** For the United States, one MTBS fire, a state, a county, a national forest or a drawn
@@ -20,9 +20,10 @@ Every dataset is indexed to the H3 hex grid and queried in place on the lab's du
 - **Chat.** An agent with the same data, which can choose a report's subject and set its controls.
 
 This app merges two earlier ones (December 2026): this repo's **forsys-agent**, now the Plan tab, and
-**[disturbance-explorer](https://github.com/boettiger-lab/disturbance-explorer)**, whose California
+**[disturbance-explorer](https://github.com/boettiger-lab/disturbance-explorer)** (now archived), whose California
 wildfire report was rebuilt on national data as the Fires tab, without its biodiversity sections.
-The app took over disturbance-explorer's host; `forsys-agent.nrp-nautilus.io` redirects here.
+The repo was renamed from forsys-agent to us-wildfire. Both earlier hosts,
+`forsys-agent.nrp-nautilus.io` and `disturbance.nrp-nautilus.io`, redirect here.
 
 The rest of this README is about the Plan tab, which is the novel part. The full algorithm write-up
 (every stage with its SQL, the ForSys-to-SQL mapping, verified numbers and the limits) is in
@@ -313,7 +314,7 @@ The MCP and LLM routes are served by the deployment's nginx, so a local page has
 
 ## Deployment
 
-The Deployment `forsys-agent` runs in the NRP `biodiversity` namespace. Its init container clones this
+The Deployment `us-wildfire` runs in the NRP `biodiversity` namespace. Its init container clones this
 repo's `main` and copies `index.html`, `layers-input.json`, `system-prompt.md`, `about.html` and
 `sql/`, then fetches glen-template's shared nginx snippets (`nginx-v5`, by commit). nginx relays
 `/api/mcp` to the shared duckdb-geo server and `/api/llm/` to open-llm-proxy with this app's keys, so

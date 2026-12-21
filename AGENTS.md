@@ -1,7 +1,7 @@
-# AI Agent Guide — the wildfire app (repo: forsys-agent)
+# AI Agent Guide — the wildfire app (repo: us-wildfire)
 
 A [glen](https://github.com/SchmidtDSE/glen) v5 client app, served at
-<https://disturbance.nrp-nautilus.io>. **Do not write JavaScript here.** The map, chat, reports and
+<https://us-wildfire.nrp-nautilus.io>. **Do not write JavaScript here.** The map, chat, reports and
 controls load from the glen CDN. This repo is configuration, SQL and documentation.
 
 The authoritative guide for how a client app is structured, the full `layers-input.json` schema, and
@@ -14,9 +14,9 @@ Read those first. Only the app-specific notes below are additional.
 
 The national wildfire app. It merged two earlier apps in December 2026:
 
-- **forsys-agent** (this repo): the ForSys greedy spatial heuristic for fuel-treatment planning,
+- **forsys-agent** (this repo, renamed us-wildfire): the ForSys greedy spatial heuristic for fuel-treatment planning,
   executed as DuckDB SQL over an H3 hex grid. It is now the **Plan** tab.
-- **disturbance-explorer** (boettiger-lab): a wildfire report for California. Its fire, severity,
+- **disturbance-explorer** (boettiger-lab, now archived): a wildfire report for California. Its fire, severity,
   LANDFIRE, land cover, land status and records sections were rebuilt on national data (MTBS, PAD-US,
   SILVIS, TWIG) as the **Fires** tab. Its biodiversity content (CWHR habitats, SGCN ranges, MoBI, the
   ESA document reader and species distribution models) was dropped.
@@ -75,10 +75,15 @@ developers. Keep the two in sync: they intentionally overlap.
 
 ## Hosts
 
-`disturbance.nrp-nautilus.io` is the app. It took the host over from disturbance-explorer, whose
-Deployment and Ingress were retired first: NRP's admission check refuses a second Ingress for a host.
-`forsys-agent.nrp-nautilus.io` routes to the same pod, where nginx answers it with a 301 to the new
-host (`k8s/configmap.yaml`), so old links keep their path and query. `wildfire.nrp-nautilus.io` is
+`us-wildfire.nrp-nautilus.io` is the app, and every Kubernetes object is named `us-wildfire`. Its
+two earlier hosts, `forsys-agent.nrp-nautilus.io` and `disturbance.nrp-nautilus.io` (taken over from
+disturbance-explorer), route to the same pod, where nginx answers them with a 301 to the app's host
+(`k8s/configmap.yaml`), so old links keep their path and query. NRP's admission check refuses a
+second Ingress for a host, so an Ingress that holds a host must be deleted before another takes it.
+
+Three names outside this repo still say `forsys-agent`, because their owners keep them: `GLEN_APP`
+(the app's name in glen-ops APPS.md, sent as `X-Glen-App`), the key in `open-llm-proxy-app-keys`, and
+the key in `schmidtdse/glen-mcp-opt-tokens`. Change each only with its owner. `wildfire.nrp-nautilus.io` is
 another group's site (Wildfire Knowledge Graph); do not use it.
 
 The app's second MCP server is [glen-mcp-opt](https://github.com/SchmidtDSE/glen-mcp-opt) at
