@@ -69,7 +69,7 @@
   },
   "plugins": [
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/mcp.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0/core/plugins/mcp.js",
       "options": {
         "servers": [
           {
@@ -84,7 +84,7 @@
       }
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/hex.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0/core/plugins/hex.js",
       "options": {
         "layers": [
           {
@@ -100,14 +100,14 @@
         ]
       }
     },
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/charts.js",
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/draw.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0/core/plugins/charts.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0/core/plugins/draw.js",
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/uploads.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0/core/plugins/uploads.js",
       "options": {}
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/controls.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0/core/plugins/controls.js",
       "options": {
         "controls": [
           {
@@ -484,7 +484,7 @@
       }
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.13.0/core/plugins/geolocate.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0/core/plugins/geolocate.js",
       "options": {
         "button": true,
         "agent_tool": false
