@@ -546,8 +546,8 @@
           "search",
           "map"
         ],
-        "search": "SELECT CAST(_cng_fid AS VARCHAR) AS id, array_to_string(list_transform(string_split(lower(trim(Incid_Name)), ' '), w -> upper(w[1]) || w[2:]), ' ') || ' (' || year(Ig_Date) || ')' AS name, concat_ws(' · ', left(Event_ID, 2), Incid_Type, printf('%,d acres', BurnBndAc)) AS label, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-fire/mtbs-perimeters-1984-2024.parquet') WHERE Incid_Name ILIKE '%{{QUERY}}%' ORDER BY BurnBndAc DESC LIMIT 12",
-        "lookup": "SELECT CAST(_cng_fid AS VARCHAR) AS id, array_to_string(list_transform(string_split(lower(trim(Incid_Name)), ' '), w -> upper(w[1]) || w[2:]), ' ') || ' (' || year(Ig_Date) || ')' AS name, concat_ws(' · ', left(Event_ID, 2), Incid_Type, printf('%,d acres', BurnBndAc)) AS label, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-fire/mtbs-perimeters-1984-2024.parquet') WHERE _cng_fid = TRY_CAST('{{ID}}' AS BIGINT)",
+        "search": "SELECT CAST(_cng_fid AS VARCHAR) AS id, array_to_string(list_transform(string_split(lower(trim(Incid_Name)), ' '), w -> upper(w[1]) || w[2:]), ' ') || ' (' || left(Event_ID, 2) || ', ' || year(Ig_Date) || ')' AS name, concat_ws(' · ', Incid_Type, printf('%,d acres', BurnBndAc)) AS label, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-fire/mtbs-perimeters-1984-2024.parquet') WHERE Incid_Name ILIKE '%{{QUERY}}%' ORDER BY BurnBndAc DESC LIMIT 12",
+        "lookup": "SELECT CAST(_cng_fid AS VARCHAR) AS id, array_to_string(list_transform(string_split(lower(trim(Incid_Name)), ' '), w -> upper(w[1]) || w[2:]), ' ') || ' (' || left(Event_ID, 2) || ', ' || year(Ig_Date) || ')' AS name, concat_ws(' · ', Incid_Type, printf('%,d acres', BurnBndAc)) AS label, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-fire/mtbs-perimeters-1984-2024.parquet') WHERE _cng_fid = TRY_CAST('{{ID}}' AS BIGINT)",
         "cells": "SELECT DISTINCT h0, h8, h10 FROM read_parquet('s3://public-fire/mtbs-perimeters-1984-2024/hex/h0=*/data_0.parquet') WHERE _cng_fid = TRY_CAST('{{ID}}' AS BIGINT)",
         "boundary": {
           "url": "https://s3-west.nrp-nautilus.io/public-fire/mtbs-perimeters-1984-2024.pmtiles",
@@ -640,7 +640,7 @@
         "id": "nf",
         "label": "National forests",
         "singular": "National forest",
-        "plural": "National forests",
+        "plural": "National forests, for the Fires report",
         "pick": [
           "list",
           "map"
@@ -659,6 +659,7 @@
         "id": "area",
         "label": "Your area",
         "singular": "Area",
+        "plural": "Your area, for the Fires report",
         "pick": [
           "draw",
           "upload"
@@ -668,7 +669,7 @@
         "id": "forest",
         "label": "National forests",
         "singular": "National forest",
-        "plural": "National forests",
+        "plural": "National forests, for a treatment plan",
         "pick": [
           "list",
           "map"
@@ -687,7 +688,7 @@
         "id": "huc12",
         "label": "Subwatersheds",
         "singular": "Subwatershed",
-        "plural": "HUC12 subwatersheds",
+        "plural": "HUC12 subwatersheds, for a treatment plan",
         "pick": [
           "search",
           "map"
@@ -707,6 +708,7 @@
         "id": "plan_area",
         "label": "Your area",
         "singular": "Area",
+        "plural": "Your area, for a treatment plan",
         "pick": [
           "draw",
           "upload"
