@@ -37,6 +37,26 @@ data:
         include /etc/nginx/glen/base.conf;
         include /etc/nginx/glen/llm.conf;
         include /etc/nginx/glen/mcp.conf;
+
+        # The glen-opt MCP server (SchmidtDSE/glen-mcp-opt), which takes a bearer
+        # token per caller. nginx attaches this app's token, so the browser never
+        # holds it. Through its public host, since NRP drops pod traffic between
+        # namespaces and glen-opt runs in schmidtdse.
+        location = /api/mcp-opt {
+            proxy_pass https://glen-opt.nrp-nautilus.io/mcp;
+            proxy_http_version 1.1;
+            proxy_ssl_server_name on;
+            proxy_set_header Host glen-opt.nrp-nautilus.io;
+            proxy_set_header Connection "";
+            proxy_set_header Authorization "Bearer ${GLEN_OPT_TOKEN}";
+            proxy_set_header X-Glen-App "${GLEN_APP}";
+            proxy_set_header X-Real-IP $client_addr;
+            limit_req zone=mcp burst=120 nodelay;
+            proxy_read_timeout 600s;
+            proxy_send_timeout 600s;
+            proxy_buffering off;
+        }
+
         include /etc/nginx/glen/spa.conf;
     }
 
