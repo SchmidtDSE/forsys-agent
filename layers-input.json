@@ -77,7 +77,7 @@
             "prompt": "geospatial-analyst"
           },
           {
-            "url": "https://glen-opt.nrp-nautilus.io/mcp",
+            "url": "https://us-wildfire.nrp-nautilus.io/api/mcp-opt",
             "optional": true
           }
         ]
