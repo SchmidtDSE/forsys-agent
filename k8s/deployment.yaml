@@ -60,9 +60,8 @@ spec:
         - name: TMPDIR
           value: "/tmp"
         # Per-app values for the shared nginx snippets (glen-template nginx/render.sh).
-        # Still forsys-agent: the app's name in glen-ops APPS.md, which glen-ops renames.
         - name: GLEN_APP
-          value: "forsys-agent"
+          value: "us-wildfire"
         - name: LLM_UPSTREAM
           value: "http://open-llm-proxy.biodiversity.svc.cluster.local:8002"
         - name: MCP_UPSTREAM

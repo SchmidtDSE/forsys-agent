@@ -81,9 +81,10 @@ disturbance-explorer), route to the same pod, where nginx answers them with a 30
 (`k8s/configmap.yaml`), so old links keep their path and query. NRP's admission check refuses a
 second Ingress for a host, so an Ingress that holds a host must be deleted before another takes it.
 
-Three names outside this repo still say `forsys-agent`, because their owners keep them: `GLEN_APP`
-(the app's name in glen-ops APPS.md, sent as `X-Glen-App`), the key in `open-llm-proxy-app-keys`, and
-the key in `schmidtdse/glen-mcp-opt-tokens`. Change each only with its owner. `wildfire.nrp-nautilus.io` is
+`GLEN_APP` is `us-wildfire`, the app's name in glen-ops APPS.md (sent as `X-Glen-App`). Two Secret keys
+outside this repo still say `forsys-agent`, because their owners keep them: the key in
+`open-llm-proxy-app-keys` and the key in `schmidtdse/glen-mcp-opt-tokens`. Change each only with its
+owner. `wildfire.nrp-nautilus.io` is
 another group's site (Wildfire Knowledge Graph); do not use it.
 
 The app's second MCP server is [glen-mcp-opt](https://github.com/SchmidtDSE/glen-mcp-opt) at
