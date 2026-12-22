@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent
-GLEN = "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0"
+GLEN = "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@135d13b8c4d2a35c90797ac3f38f634c90ad8b7b"
 S3 = "https://s3-west.nrp-nautilus.io"
 HOST = "https://us-wildfire.nrp-nautilus.io"
 
@@ -460,7 +460,9 @@ cfg = {
     "max_queries_in_flight": 16,
     "format": {"pct_decimals": 1},
     "plugins": plugins,
-    "tokens": {"FIRES": q("tokens/fires"), "PLAN_UNITS": q("tokens/plan_units"), "PLAN_FUNNEL": q("plan/funnel")},
+    "tokens": {"FIRES": q("tokens/fires"), "PLAN_UNITS": q("tokens/plan_units"), "PLAN_FUNNEL": q("plan/funnel"),
+               # the plan's project-area cells, for the agent's own SQL (glen#668)
+               "PLAN_PROJECT_CELLS": q("plan/project_cells")},
     "subject": subject,
     "report": {
         "section_menu": True, "lazy": True,

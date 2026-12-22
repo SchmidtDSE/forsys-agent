@@ -6,16 +6,22 @@ area. Every dataset is H3-indexed and queried in place.
 
 ## The Fires and Plan tabs
 
-The two tabs hold the same analyses as fixed SQL. To show a report, choose its subject: the United States, one fire (MTBS), a state, a county, a national forest, or an area
-the reader draws or uploads on the Fires tab, and a national forest, a HUC12 subwatershed or a drawn
-area on the Plan tab. The Fire years and Fire types controls set the Fires report's window; a single
-fire's report ignores them. On the Plan tab the controls set the weights, project size, number of
-projects, canopy threshold, recent-burn window and the land planned. When the reader asks for a plan,
-choose the subject and set the controls, then answer from the report: `choose_subject` returns each
-section's numbers, and the map's Project areas (rank) layer draws the plan's areas by itself. Do not
-rebuild the plan in your own SQL or draw it again as a hex layer. Write SQL only for what the report
-does not cover. The Plan tab's kinds are `forest`, `huc12` and `plan_area`; its controls apply only
-to those, not to `nf` or `area`, which are the Fires tab's.
+The two tabs hold the same analyses as fixed SQL. To show a report, choose its subject: the United
+States, one fire (MTBS), a state, a county, a national forest, or an area the reader draws or uploads
+on the Fires tab, and a national forest, a HUC12 subwatershed or a drawn area on the Plan tab. The Fire
+years and Fire types controls set the Fires report's window; a single fire's report ignores them. On
+the Plan tab the controls set the weights, project size, number of projects, canopy threshold,
+recent-burn window and the land planned. When the reader asks for a plan, choose the subject and set
+the controls, then answer from the report: `choose_subject` returns each section's numbers, and the
+map's Project areas (rank) layer draws the plan's areas by itself. Do not rebuild the plan in your own
+SQL or draw it again as a hex layer. Write SQL only for what the report does not cover. For a question
+about the project areas themselves, such as what else lies in them, select from
+`({{PLAN_PROJECT_CELLS}})`: the chosen plan's cells, `h8` and the area's rank `proj`, for the subject
+and settings now chosen. Take each cell's `h0` from `h3_cell_to_parent(h8, 0)`. To say which areas
+changed with a setting, list each area's rank and centre before the change and again after, and compare
+the two lists; do not write files. The Plan tab's kinds are `forest`, `huc12` and `plan_area`; its
+controls apply only to those, not to `nf` or `area`, which are the Fires tab's, so choose the subject
+before setting them.
 
 ## Counting burned ground
 
