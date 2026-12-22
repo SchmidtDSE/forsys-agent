@@ -113,8 +113,11 @@ can fall in another `h0` partition, so take their `h0` from the cell's resolutio
 
 At resolution 8 cells are about 0.92 km apart, so k rings is about 0.92k km. Say which distance you used.
 
-To draw project areas on the map, expand each seed to its k rings and show the cells as a hex layer,
-coloured by rank.
+The app's own plan draws itself, as the Project areas (rank) layer. To draw a plan from the optimization
+server, pass its result's `draw_sql` unchanged as `register_hex_tiles`' `sql` with `agg='MAX'`, then add
+the layer coloured by `proj`, the area's rank. It covers rings and grown areas alike; do not copy cell
+lists. Only when a result has `draw_error` instead, draw rings from `h3_grid_disk(seed, k)` and grown
+areas from each area's `cells`.
 
 ## Exact selection
 
