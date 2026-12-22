@@ -316,7 +316,7 @@ The MCP and LLM routes are served by the deployment's nginx, so a local page has
 
 The Deployment `us-wildfire` runs in the NRP `biodiversity` namespace. Its init container clones this
 repo's `main` and copies `index.html`, `layers-input.json`, `system-prompt.md`, `about.html` and
-`sql/`, then fetches glen-template's shared nginx snippets (`nginx-v5`, by commit). nginx relays
+`sql/`, then fetches glen-template's shared nginx snippets (`nginx-v6`, by commit). nginx relays
 `/api/mcp` to the shared duckdb-geo server and `/api/llm/` to open-llm-proxy with this app's keys, so
 the browser holds none.
 
