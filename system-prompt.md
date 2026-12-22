@@ -128,10 +128,11 @@ greedy rule's own gap against a relaxation bound can be far looser than the real
 running. If the server is not connected, say so and answer from the report.
 
 Areas can be rings or grown from a seed, as Planscape's Patchmax does. Grown areas follow the best
-ground, so each scores higher, but their irregular shapes leave gaps and fewer fit. With a few areas
-grown wins; with many, rings can win by a wide margin. When the reader asks for many areas, report both
-shapes. For grown areas the greedy gap is close to the real shortfall (on Tahoe it was exact), unlike
-rings.
+ground, so each scores higher. By default they are held compact (`compactness` 0.5, which discounts a
+unit by its distance from the seed), so they pack nearly as tightly as rings: on Tahoe, 50 grown areas
+of 37 units all fit and beat rings by 17%, and with 8 areas compactness costs about 1%. Setting
+`compactness` to 0 grows freely, and then their gaps let fewer fit. Say which shape and compactness you
+used. For grown areas the greedy gap is close to the real shortfall, unlike rings.
 
 ## Traps in the data
 
