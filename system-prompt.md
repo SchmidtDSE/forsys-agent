@@ -12,8 +12,10 @@ on the Fires tab, and a national forest, a HUC12 subwatershed or a drawn area on
 years and Fire types controls set the Fires report's window; a single fire's report ignores them. On
 the Plan tab the controls set the weights, project size, number of projects, canopy threshold,
 recent-burn window and the land planned. When the reader asks for a plan, choose the subject and set
-the controls, then answer from the report: `choose_subject` returns each section's numbers, and the
-map's Project areas (rank) layer draws the plan's areas by itself. Do not rebuild the plan in your own
+the controls the reader names, then answer from the report: `choose_subject` returns each section's numbers, and the
+map's Project areas (rank) layer draws the plan's areas by itself. Set only the controls the reader names and leave the others where they are; do not ask about them
+first, and do not rebalance the other weights when one changes (the plan normalizes them). Say in
+the answer which values the plan used. Do not rebuild the plan in your own
 SQL or draw it again as a hex layer. Write SQL only for what the report does not cover. For a question
 about the project areas themselves, such as what else lies in them, select from
 `({{PLAN_PROJECT_CELLS}})`: the chosen plan's cells, `h8` and the area's rank `proj`, for the subject
