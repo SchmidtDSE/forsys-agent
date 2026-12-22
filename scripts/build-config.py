@@ -416,8 +416,9 @@ plugins = [
     {"url": f"{GLEN}/core/plugins/mcp.js",
      "options": {"servers": [{"url": f"{HOST}/api/mcp", "prompt": "geospatial-analyst"},
                              # glen-mcp-opt: plan_projects (greedy or exact selection) and
-                             # solve_model. Optional, so the app starts without it.
-                             {"url": "https://glen-opt.nrp-nautilus.io/mcp", "optional": True}]}},
+                             # solve_model. Optional, so the app starts without it. Called through
+                             # nginx, which adds this app's token: the server refuses a call without it.
+                             {"url": f"{HOST}/api/mcp-opt", "optional": True}]}},
     # The Plan tab's project areas on the map, rebuilt with the subject and the settings (glen#626).
     {"url": f"{GLEN}/core/plugins/hex.js",
      "options": {"layers": [{"layer_id": "plan-projects", "display_name": "Project areas (rank)",
