@@ -274,7 +274,7 @@ Three traps, each of which silently produces a wrong number rather than an error
 ## Repository structure
 
 ```
-index.html                ← HTML shell; glen core from the CDN, pinned to glen commit 135d13b
+index.html                ← HTML shell; glen core from the CDN, pinned to glen v5.15.0
 scripts/build-config.py   ← writes layers-input.json; edit this, not the JSON
 layers-input.json         ← generated: layers, subject tabs and kinds, controls, report sections
 sql/                      ← every report query; sql/tokens/ holds {{FIRES}} and {{PLAN_UNITS}}

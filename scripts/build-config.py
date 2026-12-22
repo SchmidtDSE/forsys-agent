@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent
-GLEN = "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@135d13b8c4d2a35c90797ac3f38f634c90ad8b7b"
+GLEN = "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.15.0"
 S3 = "https://s3-west.nrp-nautilus.io"
 HOST = "https://us-wildfire.nrp-nautilus.io"
 
