@@ -33,8 +33,8 @@ YEAR = ["to-number", ["slice", ["get", "Ig_Date"], 0, 4]]
 YEAR_FILTER = ["all", [">=", YEAR, "{{YEARS_MIN}}"], ["<=", YEAR, "{{YEARS_MAX}}"]]
 OUTLINE_ONLY = {"line_opacity": 0, "selected": "#ff8a3d", "selected_width": 2.2, "line": "rgba(0,0,0,0)"}
 
-fire_search = (f"SELECT CAST(_cng_fid AS VARCHAR) AS id, {initcap('Incid_Name')} || ' (' || year(Ig_Date) || ')' AS name, "
-               f"concat_ws(' · ', left(Event_ID, 2), Incid_Type, printf('%,d acres', BurnBndAc)) AS label, {BBOX} FROM {MTBS_PQ}")
+fire_search = (f"SELECT CAST(_cng_fid AS VARCHAR) AS id, {initcap('Incid_Name')} || ' (' || left(Event_ID, 2) || ', ' || year(Ig_Date) || ')' AS name, "
+               f"concat_ws(' · ', Incid_Type, printf('%,d acres', BurnBndAc)) AS label, {BBOX} FROM {MTBS_PQ}")
 forest_list = f"SELECT ADMINFORES AS id, FORESTNAME AS name, {BBOX} FROM {FOREST_PQ} ORDER BY FORESTNAME"
 forest_boundary = {"url": f"{S3}/public-usfs/administrative-forest.pmtiles", "source_layer": "administrative-forest",
                    "id_prop": "ADMINFORES", "name_prop": "FORESTNAME"}
@@ -77,18 +77,18 @@ subject = {
          "boundary": {"url": f"{S3}/public-census/census-2024/county.pmtiles", "source_layer": "county",
                       "id_prop": "GEOID", "name_prop": "NAMELSAD"},
          "hint": "Type a county's name, or click one on the map."},
-        {"id": "nf", "label": "National forests", "singular": "National forest", "plural": "National forests",
+        {"id": "nf", "label": "National forests", "singular": "National forest", "plural": "National forests, for the Fires report",
          "pick": ["list", "map"], "list": forest_list,
          "cells": f"SELECT DISTINCT h0, h8, h10 FROM {FOREST_HEX} WHERE ADMINFORES = '{{{{ID}}}}'",
          "boundary": forest_boundary,
          "hint": "A national forest's administrative boundary, which includes private and state inholdings."},
-        {"id": "area", "label": "Your area", "singular": "Area", "pick": ["draw", "upload"]},
-        {"id": "forest", "label": "National forests", "singular": "National forest", "plural": "National forests",
+        {"id": "area", "label": "Your area", "singular": "Area", "plural": "Your area, for the Fires report", "pick": ["draw", "upload"]},
+        {"id": "forest", "label": "National forests", "singular": "National forest", "plural": "National forests, for a treatment plan",
          "pick": ["list", "map"], "list": forest_list,
          "cells": f"SELECT DISTINCT h0, h8, NULL::UBIGINT AS h10 FROM {FOREST_HEX} WHERE ADMINFORES = '{{{{ID}}}}'",
          "boundary": forest_boundary,
          "hint": "Plan within a national forest's administrative boundary. By default only its GAP 3 (multiple-use) land is planned, which leaves out private inholdings."},
-        {"id": "huc12", "label": "Subwatersheds", "singular": "Subwatershed", "plural": "HUC12 subwatersheds",
+        {"id": "huc12", "label": "Subwatersheds", "singular": "Subwatershed", "plural": "HUC12 subwatersheds, for a treatment plan",
          "pick": ["search", "map"],
          "search": hu12_search + " WHERE name ILIKE '%{{QUERY}}%' ORDER BY length(name), name LIMIT 12",
          "lookup": hu12_search + " WHERE huc12 = '{{ID}}'",
@@ -96,7 +96,7 @@ subject = {
          "boundary": {"url": f"{S3}/public-usgs-wbd/wbd/hu12.pmtiles", "source_layer": "hu12",
                       "id_prop": "huc12", "name_prop": "name"},
          "hint": "Type a HUC12 subwatershed's name (about 30,000 acres each), or click one on the map."},
-        {"id": "plan_area", "label": "Your area", "singular": "Area", "pick": ["draw", "upload"],
+        {"id": "plan_area", "label": "Your area", "singular": "Area", "plural": "Your area, for a treatment plan", "pick": ["draw", "upload"],
          "hint": "Draw or upload a planning area. A drawn area is not treatable land as drawn: the Planning area section reports how much of it is multiple-use public land, protected land and private land."},
     ],
 }

@@ -11,8 +11,11 @@ the reader draws or uploads on the Fires tab, and a national forest, a HUC12 sub
 area on the Plan tab. The Fire years and Fire types controls set the Fires report's window; a single
 fire's report ignores them. On the Plan tab the controls set the weights, project size, number of
 projects, canopy threshold, recent-burn window and the land planned. When the reader asks for a plan,
-choose the subject and set the controls, then answer from the report; write your own SQL for what it
-does not cover, such as drawing the project areas on the map.
+choose the subject and set the controls, then answer from the report: `choose_subject` returns each
+section's numbers, and the map's Project areas (rank) layer draws the plan's areas by itself. Do not
+rebuild the plan in your own SQL or draw it again as a hex layer. Write SQL only for what the report
+does not cover. The Plan tab's kinds are `forest`, `huc12` and `plan_area`; its controls apply only
+to those, not to `nf` or `area`, which are the Fires tab's.
 
 ## Counting burned ground
 
