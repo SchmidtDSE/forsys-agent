@@ -90,7 +90,10 @@ another group's site (Wildfire Knowledge Graph); do not use it.
 The app's second MCP server is [glen-mcp-opt](https://github.com/SchmidtDSE/glen-mcp-opt) at
 `glen-opt.nrp-nautilus.io` (namespace `schmidtdse`, owned by that repo). The browser calls it at
 `/api/mcp-opt`, where nginx adds this app's bearer token (Secret `glen-mcp-opt-auth`, key `token`; the
-same value is key `forsys-agent` of `schmidtdse/glen-mcp-opt-tokens`). It is listed `optional`, so
+same value is key `forsys-agent` of `schmidtdse/glen-mcp-opt-tokens`) and passes the call to
+glen-opt's in-cluster Service, `glen-mcp-opt.schmidtdse.svc.cluster.local:8000`, which glen-opt's
+NetworkPolicy opens to this app's pods. Through the public host, every visitor would share the
+ingress's 10-requests-a-second limit for the pod's one address (glen-mcp-opt#12). It is listed `optional`, so
 the app starts without it, and its `plan_projects` tool runs the Plan selection greedily or exactly.
 Being optional, its MCP prompt is not added: `system-prompt.md` carries what the agent needs.
 
