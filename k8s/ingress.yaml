@@ -10,7 +10,7 @@ metadata:
     haproxy-ingress.github.io/cors-allow-headers: "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization,mcp-session-id"
     haproxy-ingress.github.io/cors-allow-credentials: "true"
     haproxy-ingress.github.io/cors-max-age: "86400"
-    haproxy-ingress.github.io/timeout-server: "600s"
+    haproxy-ingress.github.io/timeout-server: "1200s"
     haproxy-ingress.github.io/timeout-tunnel: "3600s"
 spec:
   ingressClassName: haproxy
