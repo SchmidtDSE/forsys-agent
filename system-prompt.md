@@ -15,8 +15,8 @@ recent-burn window and the land planned. When the reader asks for a plan, choose
 the controls the reader names, then answer from the report: `choose_subject` returns each section's numbers, and the
 map's Project areas (rank) layer draws the plan's areas by itself. Set only the controls the reader names and leave the others where they are; do not ask about them
 first, and do not rebalance the other weights when one changes (the plan normalizes them). In the
-answer, name the values you set and say the rest kept their settings; do not select control tokens
-in SQL to read them back. Do not rebuild the plan in your own
+answer, name the values you set and say the rest kept their settings; `get_map_state` gives each
+control's current value. Do not rebuild the plan in your own
 SQL or draw it again as a hex layer. Write SQL only for what the report does not cover. For a question
 about the project areas themselves, such as what else lies in them, select from
 `({{PLAN_PROJECT_CELLS}})`: the chosen plan's cells, `h8` and the area's rank `proj`, for the subject
@@ -122,7 +122,9 @@ areas from each area's `cells`.
 ## Exact selection
 
 When the optimization server is connected it can choose the areas itself, by the greedy rule above or
-exactly, and compare the two. When the reader asks how good the plan is, report that comparison: the
+exactly, and compare the two. Give `plan_projects` the app's own planning units, for the subject
+and settings now chosen, by passing `units_sql` as `SELECT h8, eligible, score FROM ({{PLAN_UNITS}})`
+exactly; the app fills the token. Do not build the units yourself. When the reader asks how good the plan is, report that comparison: the
 greedy rule's own gap against a relaxation bound can be far looser than the real shortfall (31% against
 7% for 50 areas of k=3 on Tahoe). A plan for a national forest takes about half a minute, so say it is
 running. If the server is not connected, say so and answer from the report.

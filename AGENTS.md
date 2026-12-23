@@ -31,7 +31,7 @@ developers. Keep the two in sync: they intentionally overlap.
 
 | File | Role |
 |---|---|
-| `index.html` | Shell. Loads glen core from the CDN, pinned to glen **v5.15.0** (one place; the plugins in `layers-input.json` carry the same pin). glen core adds MapLibre and the chat libraries with their integrity hashes. |
+| `index.html` | Shell. Loads glen core from the CDN, pinned to glen **v5.16.0** (one place; the plugins in `layers-input.json` carry the same pin). glen core adds MapLibre and the chat libraries with their integrity hashes. |
 | `scripts/build-config.py` | **Writes `layers-input.json`.** Edit this, run it, and commit both. Never hand-edit `layers-input.json`: the next build overwrites it. |
 | `layers-input.json` | Generated: layers, subject kinds and tabs, controls, report sections, welcome text. |
 | `sql/` | Every report query, one file each, named from `layers-input.json`. `sql/tokens/` holds the shared `{{FIRES}}` and `{{PLAN_UNITS}}` tokens. |
